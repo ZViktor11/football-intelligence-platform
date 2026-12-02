@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { favoriteKinds as kinds, favoriteTitle as title, useFavorites } from './favorites-context'
 import type { FavoriteKind as Kind, FavoriteTarget as Target } from './favorites-context'
 
 import { API_URL as API } from './config'
 export default function FavoritesPage() {
   const { token, favorites, ready, busy: updating, signIn, signOut, change } = useFavorites()
-  const [register, setRegister] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [register, setRegister] = useState(location.pathname === '/register')
+
+  useEffect(() => {
+    setRegister(location.pathname === '/register')
+  }, [location.pathname])
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [targets, setTargets] = useState<Target[]>([])
@@ -51,7 +57,7 @@ export default function FavoritesPage() {
       <label>Email<input type="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
       <label>Password<input type="password" required minLength={register ? 8 : undefined} value={password} onChange={e => setPassword(e.target.value)} /></label>
       <button disabled={busy} type="submit">{register ? 'Register' : 'Sign in'}</button>
-      <button type="button" disabled={busy} onClick={() => { setRegister(!register); setError('') }}>{register ? 'Already have an account?' : 'Create account'}</button>
+      <button type="button" disabled={busy} onClick={() => { setError(''); navigate(register ? '/login' : '/register') }}>{register ? 'Already have an account?' : 'Create account'}</button>
     </form> : <>
       <button onClick={signOut} disabled={updating}>Sign out</button>
       <form onSubmit={e => { e.preventDefault(); void change(kind, Number(targetId), 'PUT') }}>
