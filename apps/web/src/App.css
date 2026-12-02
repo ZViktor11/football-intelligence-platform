@@ -760,3 +760,49 @@ button:focus-visible {
 .detail-link:hover, .detail-link:focus-visible {
   color: #38bdf8;
 }
+
+/* Account links in the global header */
+.header-auth {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.header-auth .auth-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 13px;
+  min-height: 38px;
+  border: 1px solid #cbd7cf;
+  border-radius: 9px;
+  background: #fff;
+  color: #176b44;
+  text-decoration: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.header-auth .auth-link:hover,
+.header-auth .auth-link:focus-visible {
+  border-color: #16794a;
+  background: #edf7f0;
+}
+.header-auth .auth-primary {
+  background: #16794a;
+  border-color: #16794a;
+  color: #fff;
+}
+.header-auth .auth-primary:hover,
+.header-auth .auth-primary:focus-visible {
+  background: #11623a;
+  color: #fff;
+}
+.header-auth .auth-admin {
+  border-style: dashed;
+}
+@media (max-width: 700px) {
+  .header { gap: 14px; }
+  .header-auth { width: 100%; }
+}
