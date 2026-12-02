@@ -1,6 +1,6 @@
 import { API_URL } from './config'
 import { useEffect, useState } from 'react'
-import { Link, Route, Routes, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import AdminLoginPage from './AdminLoginPage'
 import AdminMatchesPage from './AdminMatchesPage'
 import AdminMatchPage from './AdminMatchPage'
@@ -232,6 +232,17 @@ type PlayerMatchHistory = {
 }
 
 function Header() {
+  const { token, signOut } = useFavorites()
+  const navigate = useNavigate()
+  const location = useLocation()
+  // Reading on navigation also updates the header after successful admin sign in.
+  const adminSignedIn = Boolean(localStorage.getItem('accessToken'))
+
+  function signOutAdmin() {
+    localStorage.removeItem('accessToken')
+    navigate('/admin/login')
+  }
+
   return (
     <header className="header">
       <Link className="brand" to="/">
@@ -239,13 +250,32 @@ function Header() {
         <span>Football Intelligence</span>
       </Link>
 
-      <nav className="navigation">
+      <nav className="navigation" aria-label="Main navigation">
         <Link to="/">Matches</Link>
         <Link to="/competitions">Competitions</Link>
         <Link to="/teams">Teams</Link>
         <Link to="/players">Players</Link>
         <Link to="/favorites">Favorites</Link>
       </nav>
+
+      <div className="header-auth" aria-label="Account navigation" data-path={location.pathname}>
+        {token ? (
+          <button type="button" className="auth-link" onClick={signOut}>Viewer sign out</button>
+        ) : (
+          <>
+            <Link className="auth-link" to="/login">Sign in</Link>
+            <Link className="auth-link auth-primary" to="/register">Register</Link>
+          </>
+        )}
+        {adminSignedIn ? (
+          <>
+            <Link className="auth-link" to="/admin/matches">Admin panel</Link>
+            <button type="button" className="auth-link" onClick={signOutAdmin}>Admin sign out</button>
+          </>
+        ) : (
+          <Link className="auth-link auth-admin" to="/admin/login">Admin sign in</Link>
+        )}
+      </div>
     </header>
   )
 }
@@ -1932,6 +1962,8 @@ function App() {
 
       <Routes>
         <Route path="/favorites" element={<FavoritesPage />} />
+        <Route path="/login" element={<FavoritesPage />} />
+        <Route path="/register" element={<FavoritesPage />} />
         <Route
           path="/"
           element={<MatchListPage />}
