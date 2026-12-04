@@ -33,7 +33,7 @@ FROM "Player" p JOIN "Team" t ON t."id" = p."teamId";
 -- Historical squad entries record team identity at the time of a match.
 -- Add an ended membership for any otherwise unrepresented squad team/season.
 INSERT INTO "PlayerTeamMembership" ("playerId", "teamId", "seasonId", "startAt", "endAt", "updatedAt")
-SELECT DISTINCT sp."playerId", sp."teamId", m."seasonId", NULL, m."date", CURRENT_TIMESTAMP
+SELECT DISTINCT sp."playerId", sp."teamId", m."seasonId", NULL::timestamp, m."date", CURRENT_TIMESTAMP
 FROM "MatchSquadPlayer" sp
 JOIN "Match" m ON m."id" = sp."matchId"
 WHERE NOT EXISTS (
