@@ -6,6 +6,7 @@ import AdminMatchesPage from './AdminMatchesPage'
 import AdminMatchPage from './AdminMatchPage'
 import AdminCreateMatchPage from './AdminCreateMatchPage'
 import SystemAdminPage from './SystemAdminPage'
+import CompetitionAdminPage from './CompetitionAdminPage'
 import FavoritesPage from './FavoritesPage'
 import FavoriteStar from './FavoriteStar'
 import { useFavorites } from './favorites-context'
@@ -271,6 +272,7 @@ function Header() {
         {adminSignedIn ? (
           <>
             <Link className="auth-link" to="/admin/matches">Admin panel</Link>
+            <Link className="auth-link" to="/admin/competition">Competition administration</Link>
             <Link className="auth-link" to="/admin/system">System administration</Link>
             <button type="button" className="auth-link" onClick={signOutAdmin}>Admin sign out</button>
           </>
@@ -2002,6 +2004,7 @@ function App() {
           element={<AdminMatchesPage />}
         />
         <Route path="/admin/system" element={<SystemAdminPage />} />
+        <Route path="/admin/competition" element={<CompetitionAdminPage />} />
         <Route
           path="/admin/matches/new"
           element={<AdminCreateMatchPage />}
