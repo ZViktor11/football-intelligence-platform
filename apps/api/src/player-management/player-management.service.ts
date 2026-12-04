@@ -54,7 +54,7 @@ export class PlayerManagementService {
       orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
     });
     return { isSystemAdmin: scope.system, teams, players: scope.system ? players :
-      players.map(p => ({ ...p, memberships: p.memberships.filter(m => scope.competitions.includes(m.team.season.competitionId)) })) };
+      players.filter(p => p.memberships.length === 0 || p.memberships.some(m => scope.competitions.includes(m.team.season.competitionId))).map(p => ({ ...p, memberships: p.memberships.filter(m => scope.competitions.includes(m.team.season.competitionId)) })) };
   }
 
   async create(actorId: number, input: Profile) {
@@ -78,7 +78,7 @@ export class PlayerManagementService {
     });
     if (!player) throw new NotFoundException('Player not found');
     if (!scope.system && player.memberships.some(m => !scope.competitions.includes(m.team.season.competitionId))) {
-      throw new ForbiddenException('Only a system admin may change a shared or unattached player identity');
+      throw new ForbiddenException('Only a system admin may change a player shared with another competition');
     }
     if (input.firstName !== undefined && !input.firstName.trim()) throw new BadRequestException('First name is required');
     if (input.lastName !== undefined && !input.lastName.trim()) throw new BadRequestException('Last name is required');
@@ -98,7 +98,7 @@ export class PlayerManagementService {
     const team = await this.requireTeam(actorId, input.teamId);
     const player = await this.prisma.player.findUnique({ where: { id: input.playerId }, select: { id: true, isActive: true } });
     if (!player?.isActive) throw new NotFoundException('Active player not found');
-    const start = input.startAt ? new Date(input.startAt) : null;
+    const start = input.startAt ? new Date(input.startAt + 'T00:00:00.000Z') : null;
     const end = input.endAt ? new Date(input.endAt + 'T23:59:59.999Z') : null;
     if ((start && Number.isNaN(start.getTime())) || (end && Number.isNaN(end.getTime())) || (start && end && start > end)) {
       throw new BadRequestException('Invalid membership date interval');
