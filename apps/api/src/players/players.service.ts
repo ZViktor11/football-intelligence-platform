@@ -40,6 +40,13 @@ export class PlayersService {
       where: { id },
       include: {
         team: true,
+        memberships: {
+          include: {
+            team: true,
+            season: { include: { competition: true } },
+          },
+          orderBy: { id: 'asc' },
+        },
         matchSquadEntries: {
           where: {
             match: {
