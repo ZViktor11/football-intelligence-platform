@@ -16,6 +16,7 @@ import { StaffMembersModule } from './staff-members/staff-members.module';
 import { MatchSquadsModule } from './match-squads/match-squads.module';
 import { MatchReportsModule } from './match-reports/match-reports.module';
 import { CompetitionDelegationModule } from './competition-delegation/competition-delegation.module';
+import { PlayerManagementModule } from './player-management/player-management.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { CompetitionDelegationModule } from './competition-delegation/competitio
     MatchSquadsModule,
     MatchReportsModule,
     CompetitionDelegationModule,
+    PlayerManagementModule,
   ],
   controllers: [AppController],
   providers: [AppService],
