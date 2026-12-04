@@ -21,6 +21,7 @@ export default function PlayerManagementPage() {
   const [birthDate, setBirthDate] = useState('')
   const [playerId, setPlayerId] = useState('')
   const [teamId, setTeamId] = useState('')
+  const [newPlayerTeamId, setNewPlayerTeamId] = useState('')
   const [startAt, setStartAt] = useState('')
   const [endAt, setEndAt] = useState('')
   const [closingId, setClosingId] = useState<number | null>(null)
@@ -85,7 +86,8 @@ export default function PlayerManagementPage() {
           const target = editing ? '/player-management/players/' + playerId : '/player-management/players'
           void perform(() => api(target, editing ? 'PATCH' : 'POST', {
             firstName, lastName, ...(birthDate ? { birthDate } : {}), position,
-          }), editing ? 'Player profile updated' : 'Player created').then(() => { resetProfile() })
+            ...(!editing && newPlayerTeamId ? { initialTeamId: Number(newPlayerTeamId) } : {}),
+          }), editing ? 'Player profile updated' : 'Player created')
         }}>
           <label htmlFor="pm-first">First name</label>
           <input id="pm-first" value={firstName} onChange={e => setFirstName(e.target.value)} required />
@@ -95,7 +97,14 @@ export default function PlayerManagementPage() {
           <input id="pm-birth" type="date" value={birthDate} onChange={e => setBirthDate(e.target.value)} />
           <label htmlFor="pm-position">Position (optional)</label>
           <input id="pm-position" value={position} onChange={e => setPosition(e.target.value)} placeholder="e.g. MIDFIELDER" />
-          <button type="submit" disabled={busy}>{editing ? 'Save changes' : 'Create player'}</button>
+          {!editing && <>
+            <label htmlFor="pm-first-team">Initial team / season {context.isSystemAdmin ? '(optional)' : '(required)'}</label>
+            <select id="pm-first-team" value={newPlayerTeamId} onChange={e => setNewPlayerTeamId(e.target.value)} required={!context.isSystemAdmin}>
+              <option value="">Select initial team</option>
+              {context.teams.map(t => <option value={t.id} key={t.id}>{t.name} – {t.season.name} ({t.season.competition.name})</option>)}
+            </select>
+          </>}
+          <button type="submit" disabled={busy || (!editing && !context.isSystemAdmin && !newPlayerTeamId)}>{editing ? 'Save changes' : 'Create player'}</button>
           {editing && <button type="button" disabled={busy} onClick={resetProfile}>Cancel editing</button>}
         </form>
         <h2>Player directory</h2>
