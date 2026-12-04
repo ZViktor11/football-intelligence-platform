@@ -36,6 +36,7 @@ export default function SystemAdminPage() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [authorized, setAuthorized] = useState(false)
 
   const api = useCallback(async (path: string, method = 'GET', body?: object) => {
     const token = localStorage.getItem('accessToken')
@@ -82,6 +83,7 @@ export default function SystemAdminPage() {
     async function initialize() {
       try {
         await api('/auth/admin-test')
+        if (active) setAuthorized(true)
         await refreshLists()
       } catch (e) {
         if (active) setError(String(e))
@@ -119,7 +121,7 @@ export default function SystemAdminPage() {
       {error && <p role="alert" style={{ color: '#b42318' }}>{error}</p>}
       {message && <p role="status" style={{ color: '#16794a' }}>{message}</p>}
     </section>
-    {!loading && <div className="system-admin-grid">
+    {!loading && authorized && <div className="system-admin-grid">
       <section className="matches-section">
         <h2>User permissions</h2>
         <label htmlFor="admin-user">User</label>
