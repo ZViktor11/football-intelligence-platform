@@ -123,6 +123,7 @@ model Player {
   birthDate DateTime?
   position  String?
   isActive  Boolean   @default(true)
+  createdByUserId Int?
 
   matchEvents           MatchEvent[]       @relation("EventPlayer")
   assistEvents          MatchEvent[]       @relation("AssistPlayer")
