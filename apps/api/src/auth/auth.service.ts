@@ -7,7 +7,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
 
 import { PrismaService } from '../prisma/prisma.service';
-import { Prisma } from '../../generated/prisma/client';
+import { Prisma, Role } from '../../generated/prisma/client';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 
@@ -87,6 +87,32 @@ export class AuthService {
         lastName: user.lastName,
         isActive: user.isActive,
       },
+    };
+  }
+
+  async adminContext(userId: number) {
+    const roles = await this.getUserRoles(userId);
+    const systemAdmin = roles.some(r => r.role === Role.SYSTEM_ADMIN);
+    const competitionIds = roles
+      .filter(r => r.role === Role.COMPETITION_ADMIN && r.competitionId !== null)
+      .map(r => r.competitionId as number);
+    const isCompetitionAdmin = systemAdmin || competitionIds.length > 0;
+    const isMatchAdmin = roles.some(r => r.role === Role.MATCH_ADMIN);
+    const matches = await this.prisma.match.findMany({
+      where: systemAdmin ? {} : {
+        OR: [
+          { season: { competitionId: { in: competitionIds } } },
+          ...(isMatchAdmin ? [{ matchAdminAssignments: { some: { userId } } }] : []),
+        ],
+      },
+      select: { id: true },
+    });
+    return {
+      isSystemAdmin: systemAdmin,
+      isCompetitionAdmin,
+      isMatchAdmin,
+      canCreateMatches: systemAdmin,
+      matchIds: matches.map(m => m.id),
     };
   }
 
