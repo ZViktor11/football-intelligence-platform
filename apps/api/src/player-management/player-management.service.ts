@@ -54,8 +54,7 @@ export class PlayerManagementService {
       orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
     });
     return { isSystemAdmin: scope.system, teams, players: scope.system ? players :
-      players.filter(p => p.memberships.some(m => scope.competitions.includes(m.team.season.competitionId)))
-        .map(p => ({ ...p, memberships: p.memberships.filter(m => scope.competitions.includes(m.team.season.competitionId)) })) };
+      players.map(p => ({ ...p, memberships: p.memberships.filter(m => scope.competitions.includes(m.team.season.competitionId)) })) };
   }
 
   async create(actorId: number, input: Profile) {
