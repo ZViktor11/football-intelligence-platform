@@ -240,9 +240,25 @@ function Header() {
   const location = useLocation()
   // Reading on navigation also updates the header after successful admin sign in.
   const adminSignedIn = Boolean(localStorage.getItem('accessToken'))
+  const [adminRights, setAdminRights] = useState<{ isSystemAdmin: boolean; isCompetitionAdmin: boolean } | null>(null)
+  useEffect(() => {
+    const token = localStorage.getItem('accessToken')
+    const controller = new AbortController()
+    const timeout = window.setTimeout(() => {
+      if (!token) { setAdminRights(null); return }
+      void fetch(API_URL + '/auth/admin-context', {
+        headers: { Authorization: 'Bearer ' + token }, signal: controller.signal,
+      }).then(async response => {
+        if (response.ok) setAdminRights(await response.json() as { isSystemAdmin: boolean; isCompetitionAdmin: boolean })
+        else setAdminRights(null)
+      }).catch(() => { if (!controller.signal.aborted) setAdminRights(null) })
+    }, 0)
+    return () => { controller.abort(); window.clearTimeout(timeout) }
+  }, [location.pathname])
 
   function signOutAdmin() {
     localStorage.removeItem('accessToken')
+    setAdminRights(null)
     navigate('/admin/login')
   }
 
@@ -273,8 +289,9 @@ function Header() {
         {adminSignedIn ? (
           <>
             <Link className="auth-link" to="/admin/matches">Admin panel</Link>
-            <Link className="auth-link" to="/admin/competition">Competition administration</Link>
-            <Link className="auth-link" to="/admin/system">System administration</Link>
+            {adminRights?.isCompetitionAdmin && <Link className="auth-link" to="/admin/competition">Competition administration</Link>}
+            {adminRights?.isCompetitionAdmin && <Link className="auth-link" to="/admin/players">Player management</Link>}
+            {adminRights?.isSystemAdmin && <Link className="auth-link" to="/admin/system">System administration</Link>
             <button type="button" className="auth-link" onClick={signOutAdmin}>Admin sign out</button>
           </>
         ) : (
