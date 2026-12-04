@@ -27,7 +27,7 @@ ALTER TABLE "PlayerTeamMembership" ADD CONSTRAINT "PlayerTeamMembership_seasonId
 -- Backfill the legacy roster. Keep the date unspecified for historical
 -- memberships; a NULL start is an open beginning, and NULL end is active.
 INSERT INTO "PlayerTeamMembership" ("playerId", "teamId", "seasonId", "startAt", "endAt", "updatedAt")
-SELECT p."id", t."id", t."seasonId", NULL, NULL, CURRENT_TIMESTAMP
+SELECT p."id", t."id", t."seasonId", NULL::timestamp, NULL::timestamp, CURRENT_TIMESTAMP
 FROM "Player" p JOIN "Team" t ON t."id" = p."teamId";
 
 -- Historical squad entries record team identity at the time of a match.
