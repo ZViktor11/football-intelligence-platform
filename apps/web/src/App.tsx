@@ -291,7 +291,7 @@ function Header() {
             <Link className="auth-link" to="/admin/matches">Admin panel</Link>
             {adminRights?.isCompetitionAdmin && <Link className="auth-link" to="/admin/competition">Competition administration</Link>}
             {adminRights?.isCompetitionAdmin && <Link className="auth-link" to="/admin/players">Player management</Link>}
-            {adminRights?.isSystemAdmin && <Link className="auth-link" to="/admin/system">System administration</Link>}}}
+            {adminRights?.isSystemAdmin && <Link className="auth-link" to="/admin/system">System administration</Link>}
             <button type="button" className="auth-link" onClick={signOutAdmin}>Admin sign out</button>
           </>
         ) : (
