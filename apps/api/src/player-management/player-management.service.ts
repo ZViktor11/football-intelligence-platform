@@ -89,8 +89,7 @@ export class PlayerManagementService {
       },
     });
     if (!player) throw new NotFoundException('Player not found');
-    if (!scope.system && (!player.memberships.length ||
-      player.memberships.some(m => !scope.competitions.includes(m.team.season.competitionId)))) {
+    if (!scope.system && player.memberships.some(m => !scope.competitions.includes(m.team.season.competitionId))) {
       throw new ForbiddenException('Only a system admin may change a shared or unattached player identity');
     }
     if (input.firstName !== undefined && !input.firstName.trim()) throw new BadRequestException('First name is required');
