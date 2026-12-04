@@ -43,6 +43,18 @@ describe('PlayerManagementService season-scoped permissions', () => {
     await expect(service.update(7, 5, { firstName: 'Changed' })).rejects.toBeInstanceOf(ForbiddenException);
   });
 
+  it('lists only own unattached profiles and permitted competition memberships', async () => {
+    db.team.findMany.mockResolvedValue([]);
+    db.player.findMany.mockResolvedValue([
+      { id: 1, createdByUserId: 7, memberships: [] },
+      { id: 2, createdByUserId: 8, memberships: [] },
+      { id: 3, createdByUserId: 8, memberships: [{ team: { season: { competitionId: 10 } } }] },
+      { id: 4, createdByUserId: 8, memberships: [{ team: { season: { competitionId: 11 } } }] },
+    ]);
+    const result = await service.context(7);
+    expect(result.players.map(p => p.id)).toEqual([1, 3]);
+  });
+
   it('registers a player in a team in the competition admin own league', async () => {
     await expect(service.assign(7, { playerId: 5, teamId: 2 })).resolves.toMatchObject({ teamId: 2 });
     expect(tx.playerTeamMembership.create).toHaveBeenCalledWith({
