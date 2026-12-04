@@ -47,8 +47,10 @@ export default function PlayerManagementPage() {
   useEffect(() => {
     if (!localStorage.getItem('accessToken')) { navigate('/admin/login', { replace: true }); return }
     let active = true
-    void reload().catch(e => { if (active) setError(String(e)) }).finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
+    const timeout = window.setTimeout(() => {
+      void reload().catch(e => { if (active) setError(String(e)) }).finally(() => { if (active) setLoading(false) })
+    }, 0)
+    return () => { active = false; window.clearTimeout(timeout) }
   }, [reload, navigate])
 
   const selected = useMemo(() => context?.players.find(p => String(p.id) === playerId), [context, playerId])
