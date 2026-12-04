@@ -54,7 +54,7 @@ export class PlayerManagementService {
       orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
     });
     return { isSystemAdmin: scope.system, teams, players: scope.system ? players :
-      players.filter(p => p.memberships.length === 0 || p.memberships.some(m => scope.competitions.includes(m.team.season.competitionId))).map(p => ({ ...p, memberships: p.memberships.filter(m => scope.competitions.includes(m.team.season.competitionId)) })) };
+      players.filter(p => p.createdByUserId === actorId || p.memberships.some(m => scope.competitions.includes(m.team.season.competitionId))).map(p => ({ ...p, memberships: p.memberships.filter(m => scope.competitions.includes(m.team.season.competitionId)) })) };
   }
 
   async create(actorId: number, input: Profile) {
@@ -65,7 +65,7 @@ export class PlayerManagementService {
     const birthDate = input.birthDate ? new Date(input.birthDate) : null;
     if (birthDate && Number.isNaN(birthDate.getTime())) throw new BadRequestException('Invalid birth date');
     return this.prisma.player.create({
-      data: { firstName, lastName, birthDate, position: input.position?.trim() || null },
+      data: { firstName, lastName, birthDate, position: input.position?.trim() || null, createdByUserId: actorId },
     });
   }
 
@@ -77,7 +77,7 @@ export class PlayerManagementService {
       },
     });
     if (!player) throw new NotFoundException('Player not found');
-    if (!scope.system && player.memberships.some(m => !scope.competitions.includes(m.team.season.competitionId))) {
+    if (!scope.system && ((player.memberships.length === 0 && player.createdByUserId !== actorId) || player.memberships.some(m => !scope.competitions.includes(m.team.season.competitionId)))) {
       throw new ForbiddenException('Only a system admin may change a player shared with another competition');
     }
     if (input.firstName !== undefined && !input.firstName.trim()) throw new BadRequestException('First name is required');
