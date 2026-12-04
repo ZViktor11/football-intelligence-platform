@@ -38,6 +38,7 @@ export default function SystemAdminPage() {
   const [loading, setLoading] = useState(true)
   const [authorized, setAuthorized] = useState(false)
   const [authorized, setAuthorized] = useState(false)
+  const [authorized, setAuthorized] = useState(false)
 
   const api = useCallback(async (path: string, method = 'GET', body?: object) => {
     const token = localStorage.getItem('accessToken')
