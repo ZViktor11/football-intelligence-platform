@@ -12,7 +12,6 @@ class CreatePlayerProfileDto {
   @IsString() @MinLength(1) lastName: string;
   @IsOptional() @IsDateString() birthDate?: string;
   @IsOptional() @IsString() position?: string;
-  @IsOptional() @IsInt() @Min(1) initialTeamId?: number;
 }
 class UpdatePlayerProfileDto {
   @IsOptional() @IsString() @MinLength(1) firstName?: string;
