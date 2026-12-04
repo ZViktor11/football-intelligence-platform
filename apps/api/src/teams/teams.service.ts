@@ -55,10 +55,6 @@ export class TeamsService {
       },
       players: true,
       memberships: {
-        where: { AND: [
-          { OR: [{ startAt: null }, { startAt: { lte: new Date() } }] },
-          { OR: [{ endAt: null }, { endAt: { gte: new Date() } }] },
-        ] },
         select: { player: true },
       },
       homeMatches: {
