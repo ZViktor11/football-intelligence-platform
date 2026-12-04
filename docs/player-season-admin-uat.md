@@ -44,3 +44,11 @@ Check the full GitHub Actions run (API migrations, unit tests, database E2E, web
 - Historical green run at commit `b45a2dc8`: https://github.com/ZViktor11/football-intelligence-platform/actions/runs/47316974656
 - The mobile eligibility change is commit `f33121d`; verify the **latest** run before declaring the branch green.
 - No authenticated production account, deployment logs, or live database state were accessed for this verification. The live UAT steps above remain pending until performed on the deployed version.
+
+
+## Final verification snapshot (2026-12-04)
+- Branch head `dac6e91691a432236e87d29a10ec0748e5b361d5` passed GitHub Actions run https://github.com/ZViktor11/football-intelligence-platform/actions/runs/47317273187
+- The workflow covers Prisma migration against disposable PostgreSQL 16, API build/unit/E2E, web build/lint, and mobile TypeScript/lint/Android export.
+- The mobile match-date roster change `f33121d306d10f2874500e2e7d7051d82b9c60e2` also passed https://github.com/ZViktor11/football-intelligence-platform/actions/runs/47317199435
+- Production verification **not established**. The public Vercel URL could not be fetched in the available browsing environment; no authorized Vercel, Render, or production DB access was available. A passing GitHub Actions run does not prove deployment or production migration success.
+- Production acceptance still requires deployment IDs/commit verification and authenticated/manual UAT for profile create/edit, season registration, transfer, permissions, match-squad selection, historical squad visibility, and mobile devices. Run destructive UAT only on a dedicated test tenant/database.
