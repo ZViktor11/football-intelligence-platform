@@ -121,7 +121,7 @@ suite('Match integrity (real database + HTTP)', () => {
       http.post('/match-squads').set('Authorization', auth).send({
         matchId: squadMatchId, teamId: homeId, playerId: p.id, role: 'STARTER',
       })));
-    expect(results.map(r => r.status).sort()).toEqual([201, 400]);
+    expect(results.map(r => ({status: r.status, body: r.status === 201 ? null : r.body}))).toEqual(expect.arrayContaining([{status: 201, body: null}, expect.objectContaining({status: 400})]));
     expect(await db.matchSquadPlayer.count({ where: { matchId: squadMatchId, teamId: homeId, role: 'STARTER' } })).toBe(11);
     const remaining = players.slice(10).find(p => p.id !== results.find(r => r.status === 201)!.body.playerId)!;
     const substitute = await http.post('/match-squads').set('Authorization', auth).send({
