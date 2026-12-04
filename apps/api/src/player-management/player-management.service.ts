@@ -44,7 +44,7 @@ export class PlayerManagementService {
     });
     const players = await this.prisma.player.findMany({
       select: {
-        id: true, firstName: true, lastName: true, birthDate: true, position: true, isActive: true,
+        id: true, firstName: true, lastName: true, birthDate: true, position: true, isActive: true, createdByUserId: true,
         memberships: {
           select: { id: true, teamId: true, seasonId: true, startAt: true, endAt: true,
             team: { select: { name: true, season: { select: { competitionId: true } } } } },
@@ -73,7 +73,7 @@ export class PlayerManagementService {
     const scope = await this.scope(actorId);
     const player = await this.prisma.player.findUnique({
       where: { id: playerId }, select: {
-        id: true, memberships: { select: { team: { select: { season: { select: { competitionId: true } } } } } },
+        id: true, createdByUserId: true, memberships: { select: { team: { select: { season: { select: { competitionId: true } } } } } },
       },
     });
     if (!player) throw new NotFoundException('Player not found');
