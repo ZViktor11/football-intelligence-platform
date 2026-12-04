@@ -9,11 +9,7 @@ export default function FavoritesPage() {
   const { token, favorites, ready, busy: updating, signIn, signOut, change } = useFavorites()
   const location = useLocation()
   const navigate = useNavigate()
-  const [register, setRegister] = useState(location.pathname === '/register')
-
-  useEffect(() => {
-    setRegister(location.pathname === '/register')
-  }, [location.pathname])
+  const register = location.pathname === '/register'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [targets, setTargets] = useState<Target[]>([])
