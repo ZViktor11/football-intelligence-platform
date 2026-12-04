@@ -96,7 +96,15 @@ export class UsersService {
       const count = await this.prisma.roleAssignment.count({ where: { role: Role.SYSTEM_ADMIN, user: { isActive: true } } });
       if (count <= 1) throw new ForbiddenException('At least one active system admin must remain');
     }
-    await this.prisma.roleAssignment.delete({ where: { id: assignmentId } });
+    if (assignment.role === Role.MATCH_ADMIN) {
+      // A revoked MATCH_ADMIN must not regain stale match assignments on re-grant.
+      await this.prisma.$transaction([
+        this.prisma.matchAdminAssignment.deleteMany({ where: { userId } }),
+        this.prisma.roleAssignment.delete({ where: { id: assignmentId } }),
+      ]);
+    } else {
+      await this.prisma.roleAssignment.delete({ where: { id: assignmentId } });
+    }
     return { deleted: true };
   }
 
