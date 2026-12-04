@@ -98,7 +98,7 @@ export default function MatchSquadEditor({
       setLoading(true);
 
       const [allPlayers, entries] = await Promise.all([
-        apiRequest<Player[]>('/players', token),
+        apiRequest<Player[]>(`/player-management/eligible?matchId=${encodeURIComponent(String(matchId))}`, token),
         apiRequest<SquadEntry[]>(
           `/match-squads/match/${matchId}`,
           token,
