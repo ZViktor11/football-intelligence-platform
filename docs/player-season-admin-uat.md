@@ -29,3 +29,18 @@
 
 ## Release verification
 Check the full GitHub Actions run (API migrations, unit tests, database E2E, web build/lint, mobile build/lint) on the final commit, then check Render and Vercel deployments before live UAT.
+
+
+## Mobile squad eligibility (2026-12-04)
+- Mobile MatchSquadEditor now requests `GET /player-management/eligible?matchId=<id>` instead of fetching the global `/players` directory. This uses team, season, match date, and membership validity to populate the squad picker.
+- API squad creation independently validates the same membership; UI filtering is not the security boundary.
+- Regression/UAT: create two teams in the same season, register a player to A for an earlier window and B for a later nonoverlapping window, and verify that each match picker lists that player only for the correct dated team.
+- Verify that an unrelated season's team and inactive player never appear as eligible candidates.
+- On a SCHEDULED or PRE_MATCH fixture, confirm starting/substitute selection and removal still work on Android/iOS. After kickoff, confirm squad edits are rejected.
+- Verify a 401 signs out cleanly, that network/API errors show feedback, and that loading both the eligibility list and saved squad does not remove existing historical records.
+- Automated mobile typecheck/lint via CI checks static correctness; no device-level UAT was performed by this change.
+
+## CI evidence versus release
+- Historical green run at commit `b45a2dc8`: https://github.com/ZViktor11/football-intelligence-platform/actions/runs/47316974656
+- The mobile eligibility change is commit `f33121d`; verify the **latest** run before declaring the branch green.
+- No authenticated production account, deployment logs, or live database state were accessed for this verification. The live UAT steps above remain pending until performed on the deployed version.
