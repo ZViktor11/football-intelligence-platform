@@ -54,6 +54,10 @@ export class TeamsService {
         },
       },
       players: true,
+      memberships: {
+        where: { OR: [{ endAt: null }, { endAt: { gte: new Date() } }] },
+        select: { player: true },
+      },
       homeMatches: {
         where: {
           status: 'FINISHED',
@@ -115,10 +119,11 @@ export class TeamsService {
   const goalDifference = goalsFor - goalsAgainst;
   const points = wins * 3 + draws;
 
-  const { homeMatches, awayMatches, ...teamData } = team;
+  const { homeMatches, awayMatches, memberships, ...teamData } = team;
 
   return {
     ...teamData,
+    players: memberships ? [...new Map(memberships.map(m => [m.player.id, m.player])).values()] : teamData.players,
     statistics: {
       played,
       wins,
