@@ -6,17 +6,24 @@ import { CreatePlayerDto } from './dto/create-player.dto';
 export class PlayersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(createPlayerDto: CreatePlayerDto) {
-    return this.prisma.player.create({
-      data: {
-        firstName: createPlayerDto.firstName,
-        lastName: createPlayerDto.lastName,
-        birthDate: createPlayerDto.birthDate
-          ? new Date(createPlayerDto.birthDate)
-          : undefined,
-        position: createPlayerDto.position,
-        teamId: createPlayerDto.teamId,
-      },
+  async create(createPlayerDto: CreatePlayerDto) {
+    // The legacy API may still be used by mobile clients and demo seed scripts.
+    // Create the season membership together with the player, atomically.
+    return this.prisma.$transaction(async tx => {
+      const team = createPlayerDto.teamId == null ? null : await tx.team.findUnique({
+        where: { id: createPlayerDto.teamId }, select: { id: true, seasonId: true },
+      });
+      if (createPlayerDto.teamId != null && !team) throw new NotFoundException('Team not found');
+      return tx.player.create({
+        data: {
+          firstName: createPlayerDto.firstName,
+          lastName: createPlayerDto.lastName,
+          birthDate: createPlayerDto.birthDate ? new Date(createPlayerDto.birthDate) : undefined,
+          position: createPlayerDto.position,
+          teamId: team?.id,
+          ...(team ? { memberships: { create: { teamId: team.id, seasonId: team.seasonId } } } : {}),
+        },
+      });
     });
   }
 
