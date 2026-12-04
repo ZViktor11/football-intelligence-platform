@@ -84,6 +84,7 @@ model Season {
 
   matches Match[]
   teams   Team[]
+  playerMemberships PlayerTeamMembership[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -103,6 +104,7 @@ model Team {
   awayMatches Match[] @relation("AwayTeamMatches")
 
   players           Player[]
+  memberships       PlayerTeamMembership[]
   staffMembers      StaffMember[]
   matchEvents       MatchEvent[]
   matchSquadEntries MatchSquadPlayer[]
@@ -128,12 +130,32 @@ model Player {
   substitutionInEvents  MatchEvent[]       @relation("SubstitutionPlayerIn")
   matchSquadEntries     MatchSquadPlayer[]
   favorites             Favorite[]
+  memberships           PlayerTeamMembership[]
 
   teamId Int?
   team   Team? @relation(fields: [teamId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// A player identity is independent from a team or season. Membership intervals
+// record eligibility without rewriting historical match squad/event records.
+model PlayerTeamMembership {
+  id Int @id @default(autoincrement())
+  playerId Int
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  teamId Int
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  seasonId Int
+  season Season @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  startAt DateTime?
+  endAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([playerId, seasonId])
+  @@index([teamId, seasonId])
 }
 
 model StaffMember {
