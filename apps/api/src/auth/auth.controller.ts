@@ -41,6 +41,12 @@ export class AuthController {
     return request['user'];
   }
 
+  @Get('admin-context')
+  @UseGuards(AuthGuard)
+  adminContext(@Req() request: Request) {
+    return this.authService.adminContext(request['user'].sub);
+  }
+
   @Get('admin-test')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(Role.SYSTEM_ADMIN)
