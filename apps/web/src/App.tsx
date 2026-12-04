@@ -200,6 +200,7 @@ type PlayerListItem = {
 }
 
 type PlayerDetail = PlayerListItem & {
+  memberships?: { id: number; startAt: string | null; endAt: string | null; team: { id: number; name: string }; season: { id: number; name: string; competition: { name: string } } }[]
   statistics: {
     appearances: number
     goals: number
@@ -1489,6 +1490,19 @@ function PlayerDetailPage() {
               )}
             </div>
           </div>
+        </div>
+      </section>
+      <section className="matches-section">
+        <h2>Season team memberships</h2>
+        {(player.memberships?.length ?? 0) === 0 && <p>No registered season memberships yet.</p>}
+        <div className="team-directory">
+          {player.memberships?.map(m => <div className="team-directory-card" key={m.id}>
+            <div>
+              <p className="eyebrow">{m.season.competition.name} · {m.season.name}</p>
+              <Link to={`/teams/${m.team.id}`}><h3>{m.team.name}</h3></Link>
+              <p>{m.startAt?.slice(0, 10) ?? 'From season start'} – {m.endAt?.slice(0, 10) ?? 'Active'}</p>
+            </div>
+          </div>)}
         </div>
       </section>
       <section className="matches-section">
