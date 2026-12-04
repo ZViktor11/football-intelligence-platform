@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { Role, Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
-type Profile = { firstName: string; lastName: string; birthDate?: string; position?: string; initialTeamId?: number };
+type Profile = { firstName: string; lastName: string; birthDate?: string; position?: string };
 type Membership = { playerId: number; teamId: number; startAt?: string; endAt?: string };
 
 @Injectable()
@@ -58,26 +58,14 @@ export class PlayerManagementService {
   }
 
   async create(actorId: number, input: Profile) {
-    const rights = await this.scope(actorId);
-    if (!rights.system && !input.initialTeamId) {
-      throw new BadRequestException('Competition administrators must choose an initial team');
-    }
-    const team = input.initialTeamId ? await this.requireTeam(actorId, input.initialTeamId) : null;
+    await this.scope(actorId);
     const firstName = input.firstName?.trim();
     const lastName = input.lastName?.trim();
     if (!firstName || !lastName) throw new BadRequestException('First and last names are required');
     const birthDate = input.birthDate ? new Date(input.birthDate) : null;
     if (birthDate && Number.isNaN(birthDate.getTime())) throw new BadRequestException('Invalid birth date');
-    return this.prisma.$transaction(async tx => {
-      const player = await tx.player.create({
-        data: { firstName, lastName, birthDate, position: input.position?.trim() || null, teamId: team?.id ?? null },
-      });
-      if (team) {
-        await tx.playerTeamMembership.create({
-          data: { playerId: player.id, teamId: team.id, seasonId: team.seasonId },
-        });
-      }
-      return player;
+    return this.prisma.player.create({
+      data: { firstName, lastName, birthDate, position: input.position?.trim() || null },
     });
   }
 
