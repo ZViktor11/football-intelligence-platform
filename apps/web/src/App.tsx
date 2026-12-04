@@ -7,6 +7,7 @@ import AdminMatchPage from './AdminMatchPage'
 import AdminCreateMatchPage from './AdminCreateMatchPage'
 import SystemAdminPage from './SystemAdminPage'
 import CompetitionAdminPage from './CompetitionAdminPage'
+import PlayerManagementPage from './PlayerManagementPage'
 import FavoritesPage from './FavoritesPage'
 import FavoriteStar from './FavoriteStar'
 import { useFavorites } from './favorites-context'
@@ -2005,6 +2006,7 @@ function App() {
         />
         <Route path="/admin/system" element={<SystemAdminPage />} />
         <Route path="/admin/competition" element={<CompetitionAdminPage />} />
+        <Route path="/admin/players" element={<PlayerManagementPage />} />
         <Route
           path="/admin/matches/new"
           element={<AdminCreateMatchPage />}
