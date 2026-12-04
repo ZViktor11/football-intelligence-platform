@@ -127,7 +127,7 @@ export class TeamsService {
 
   return {
     ...teamData,
-    players: memberships ? [...new Map(memberships.map(m => [m.player.id, m.player])).values()] : teamData.players,
+    players: memberships ? [...new Map((memberships ?? []).map(m => [m.player.id, m.player])).values()] : teamData.players,
     statistics: {
       played,
       wins,
