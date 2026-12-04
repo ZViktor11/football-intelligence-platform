@@ -5,7 +5,7 @@ import { PlayerManagementService } from './player-management.service';
 describe('PlayerManagementService season-scoped permissions', () => {
   const tx = {
     playerTeamMembership: { findMany: jest.fn(), create: jest.fn(), update: jest.fn(), findFirst: jest.fn() },
-    player: { update: jest.fn(), findUnique: jest.fn() },
+    player: { update: jest.fn(), findUnique: jest.fn(), create: jest.fn() },
   };
   const db = {
     roleAssignment: { findMany: jest.fn() },
@@ -29,12 +29,19 @@ describe('PlayerManagementService season-scoped permissions', () => {
     tx.player.findUnique.mockResolvedValue({ teamId: 2 });
   });
 
-  it('creates a separate player identity without requiring a team', async () => {
-    db.player.create.mockResolvedValue({ id: 5, firstName: 'Kovacs', lastName: 'Peter' });
-    await expect(service.create(7, { firstName: ' Kovacs ', lastName: ' Peter ' })).resolves.toMatchObject({ id: 5 });
-    expect(db.player.create).toHaveBeenCalledWith({ data: {
-      firstName: 'Kovacs', lastName: 'Peter', birthDate: null, position: null,
+  it('creates a player identity and team membership atomically', async () => {
+    tx.player.create.mockResolvedValue({ id: 5, firstName: 'Kovacs', lastName: 'Peter' });
+    await expect(service.create(7, { firstName: ' Kovacs ', lastName: ' Peter ', initialTeamId: 2 })).resolves.toMatchObject({ id: 5 });
+    expect(tx.player.create).toHaveBeenCalledWith({ data: {
+      firstName: 'Kovacs', lastName: 'Peter', birthDate: null, position: null, teamId: 2,
     } });
+    expect(tx.playerTeamMembership.create).toHaveBeenCalledWith({
+      data: { playerId: 5, teamId: 2, seasonId: 3 },
+    });
+  });
+
+  it('requires an initial team for competition admins', async () => {
+    await expect(service.create(7, { firstName: 'Kovacs', lastName: 'Peter' })).rejects.toThrow('initial team');
   });
 
   it('registers a player in a team in the competition admin own league', async () => {
