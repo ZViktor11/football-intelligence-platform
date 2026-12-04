@@ -105,14 +105,14 @@ export class PlayerManagementService {
       throw new BadRequestException('Invalid membership date interval');
     }
     return this.prisma.$transaction(async tx => {
-      // Prevent overlapping memberships in the same competition. Other competitions are independent.
+      // Prevent simultaneous teams in one season; membership in other seasons is independent.
       const existing = await tx.playerTeamMembership.findMany({
-        where: { playerId: input.playerId, team: { season: { competitionId: team.competitionId } } },
+        where: { playerId: input.playerId, seasonId: team.seasonId },
         select: { startAt: true, endAt: true },
       });
       const overlaps = existing.some(m => (!end || !m.startAt || end >= m.startAt) &&
         (!m.endAt || !start || m.endAt >= start));
-      if (overlaps) throw new ConflictException('Player already has an overlapping membership in this competition');
+      if (overlaps) throw new ConflictException('Player already has an overlapping membership in this season');
       const membership = await tx.playerTeamMembership.create({
         data: { playerId: input.playerId, teamId: team.id, seasonId: team.seasonId, startAt: start, endAt: end },
       });
