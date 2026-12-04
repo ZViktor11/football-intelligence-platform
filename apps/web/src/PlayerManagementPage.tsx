@@ -21,7 +21,6 @@ export default function PlayerManagementPage() {
   const [birthDate, setBirthDate] = useState('')
   const [playerId, setPlayerId] = useState('')
   const [teamId, setTeamId] = useState('')
-  const [newPlayerTeamId, setNewPlayerTeamId] = useState('')
   const [startAt, setStartAt] = useState('')
   const [endAt, setEndAt] = useState('')
   const [closingId, setClosingId] = useState<number | null>(null)
@@ -55,10 +54,10 @@ export default function PlayerManagementPage() {
   }, [reload, navigate])
 
   const selected = useMemo(() => context?.players.find(p => String(p.id) === playerId), [context, playerId])
-  async function perform(action: () => Promise<unknown>, success: string) {
+  async function perform(action: () => Promise<unknown>, success: string): Promise<boolean> {
     setBusy(true); setError(''); setMessage('')
-    try { await action(); await reload(); setMessage(success) }
-    catch (e) { setError(e instanceof Error ? e.message : String(e)) }
+    try { await action(); await reload(); setMessage(success); return true }
+    catch (e) { setError(e instanceof Error ? e.message : String(e)); return false }
     finally { setBusy(false) }
   }
   function editProfile(p: Player) {
@@ -86,8 +85,7 @@ export default function PlayerManagementPage() {
           const target = editing ? '/player-management/players/' + playerId : '/player-management/players'
           void perform(() => api(target, editing ? 'PATCH' : 'POST', {
             firstName, lastName, ...(birthDate ? { birthDate } : {}), position,
-            ...(!editing && newPlayerTeamId ? { initialTeamId: Number(newPlayerTeamId) } : {}),
-          }), editing ? 'Player profile updated' : 'Player created')
+          }), editing ? 'Player profile updated' : 'Player created').then(ok => { if (ok) resetProfile() })
         }}>
           <label htmlFor="pm-first">First name</label>
           <input id="pm-first" value={firstName} onChange={e => setFirstName(e.target.value)} required />
@@ -97,14 +95,7 @@ export default function PlayerManagementPage() {
           <input id="pm-birth" type="date" value={birthDate} onChange={e => setBirthDate(e.target.value)} />
           <label htmlFor="pm-position">Position (optional)</label>
           <input id="pm-position" value={position} onChange={e => setPosition(e.target.value)} placeholder="e.g. MIDFIELDER" />
-          {!editing && <>
-            <label htmlFor="pm-first-team">Initial team / season {context.isSystemAdmin ? '(optional)' : '(required)'}</label>
-            <select id="pm-first-team" value={newPlayerTeamId} onChange={e => setNewPlayerTeamId(e.target.value)} required={!context.isSystemAdmin}>
-              <option value="">Select initial team</option>
-              {context.teams.map(t => <option value={t.id} key={t.id}>{t.name} – {t.season.name} ({t.season.competition.name})</option>)}
-            </select>
-          </>}
-          <button type="submit" disabled={busy || (!editing && !context.isSystemAdmin && !newPlayerTeamId)}>{editing ? 'Save changes' : 'Create player'}</button>
+          <button type="submit" disabled={busy}>{editing ? 'Save changes' : 'Create player'}</button>
           {editing && <button type="button" disabled={busy} onClick={resetProfile}>Cancel editing</button>}
         </form>
         <h2>Player directory</h2>
@@ -147,7 +138,7 @@ export default function PlayerManagementPage() {
           </li>)}</ul>
           {closingId !== null && <form onSubmit={e => {
             e.preventDefault()
-            void perform(() => api('/player-management/memberships/' + closingId + '/close', 'PATCH', { endAt: closingDate }), 'Membership closed').then(() => setClosingId(null))
+            void perform(() => api('/player-management/memberships/' + closingId + '/close', 'PATCH', { endAt: closingDate }), 'Membership closed').then(ok => { if (ok) setClosingId(null) })
           }}>
             <label htmlFor="pm-close">Membership end date</label>
             <input id="pm-close" type="date" value={closingDate} onChange={e => setClosingDate(e.target.value)} required />
