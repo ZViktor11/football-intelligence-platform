@@ -78,9 +78,17 @@ export default function SystemAdminPage() {
       return
     }
     let active = true
-    Promise.all([api('/auth/admin-test'), refreshLists()])
-      .catch(e => { if (active) setError(String(e)) })
-      .finally(() => { if (active) setLoading(false) })
+    async function initialize() {
+      try {
+        await api('/auth/admin-test')
+        await refreshLists()
+      } catch (e) {
+        if (active) setError(String(e))
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    void initialize()
     return () => { active = false }
   }, [api, refreshLists, navigate])
 
