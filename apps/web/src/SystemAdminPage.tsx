@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { API_URL } from './config'
+import './SystemAdminPage.css'
 
 type User = { id: number; email: string; firstName: string | null; lastName: string | null }
 type Competition = { id: number; name: string }
