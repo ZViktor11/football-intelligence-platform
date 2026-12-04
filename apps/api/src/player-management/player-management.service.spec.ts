@@ -29,19 +29,18 @@ describe('PlayerManagementService season-scoped permissions', () => {
     tx.player.findUnique.mockResolvedValue({ teamId: 2 });
   });
 
-  it('creates a player identity and team membership atomically', async () => {
-    tx.player.create.mockResolvedValue({ id: 5, firstName: 'Kovacs', lastName: 'Peter' });
-    await expect(service.create(7, { firstName: ' Kovacs ', lastName: ' Peter ', initialTeamId: 2 })).resolves.toMatchObject({ id: 5 });
-    expect(tx.player.create).toHaveBeenCalledWith({ data: {
-      firstName: 'Kovacs', lastName: 'Peter', birthDate: null, position: null, teamId: 2,
+  it('allows competition admins to create an independent player profile before team registration', async () => {
+    db.player.create.mockResolvedValue({ id: 5, firstName: 'Kovacs', lastName: 'Peter' });
+    await expect(service.create(7, { firstName: ' Kovacs ', lastName: ' Peter ' })).resolves.toMatchObject({ id: 5 });
+    expect(db.player.create).toHaveBeenCalledWith({ data: {
+      firstName: 'Kovacs', lastName: 'Peter', birthDate: null, position: null, createdByUserId: 7,
     } });
-    expect(tx.playerTeamMembership.create).toHaveBeenCalledWith({
-      data: { playerId: 5, teamId: 2, seasonId: 3 },
-    });
+    expect(db.$transaction).not.toHaveBeenCalled();
   });
 
-  it('requires an initial team for competition admins', async () => {
-    await expect(service.create(7, { firstName: 'Kovacs', lastName: 'Peter' })).rejects.toThrow('initial team');
+  it('does not let a competition admin edit someone else unattached profile', async () => {
+    db.player.findUnique.mockResolvedValue({ id: 5, createdByUserId: 8, memberships: [] });
+    await expect(service.update(7, 5, { firstName: 'Changed' })).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it('registers a player in a team in the competition admin own league', async () => {
