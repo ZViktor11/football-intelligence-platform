@@ -80,6 +80,27 @@ describe('PlayerManagementService season-scoped permissions', () => {
       .resolves.toMatchObject({ teamId: 2 });
   });
 
+  it('checks overlapping registrations only within the selected season', async () => {
+    await service.assign(7, { playerId: 5, teamId: 2, startAt: '2026-07-01' });
+    expect(tx.playerTeamMembership.findMany).toHaveBeenCalledWith({
+      where: { playerId: 5, seasonId: 3 },
+      select: { startAt: true, endAt: true },
+    });
+  });
+
+  it('includes the full end date for membership eligibility', async () => {
+    await service.assign(7, {
+      playerId: 5, teamId: 2, startAt: '2026-07-01', endAt: '2026-12-31',
+    });
+    expect(tx.playerTeamMembership.create).toHaveBeenCalledWith({
+      data: {
+        playerId: 5, teamId: 2, seasonId: 3,
+        startAt: new Date('2026-07-01T00:00:00.000Z'),
+        endAt: new Date('2026-12-31T23:59:59.999Z'),
+      },
+    });
+  });
+
   it('lets system admins manage teams in any competition', async () => {
     db.roleAssignment.findMany.mockResolvedValue([{ role: Role.SYSTEM_ADMIN, competitionId: null }]);
     db.team.findUnique.mockResolvedValue({ id: 2, seasonId: 3, season: { competitionId: 99 } });
