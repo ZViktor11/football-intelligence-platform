@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import AdminLoginPage from './AdminLoginPage'
 import AdminMatchesPage from './AdminMatchesPage'
-import AdminMatchPage from './AdminMatchPage'
+import AdminMatchGate from './AdminMatchGate'
 import AdminCreateMatchPage from './AdminCreateMatchPage'
 import SystemAdminPage from './SystemAdminPage'
 import CompetitionAdminPage from './CompetitionAdminPage'
@@ -2031,7 +2031,7 @@ function App() {
 
         <Route
           path="/admin/matches/:id"
-          element={<AdminMatchPage />}
+          element={<AdminMatchGate />}
         />
         <Route
           path="/players"
