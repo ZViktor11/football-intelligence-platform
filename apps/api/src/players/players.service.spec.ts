@@ -176,6 +176,10 @@ describe('PlayersService', () => {
         where: { id: 1 },
         include: {
           team: true,
+          memberships: {
+            include: { team: true, season: { include: { competition: true } } },
+            orderBy: { id: 'asc' },
+          },
           matchSquadEntries: {
             where: {
               match: {
