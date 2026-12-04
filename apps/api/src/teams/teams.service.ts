@@ -54,6 +54,7 @@ export class TeamsService {
         },
       },
       players: true,
+      memberships: { include: { player: true }, orderBy: { id: 'asc' } },
       memberships: {
         where: { OR: [{ endAt: null }, { endAt: { gte: new Date() } }] },
         select: { player: true },
