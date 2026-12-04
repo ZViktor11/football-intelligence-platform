@@ -707,13 +707,26 @@ function AdminMatchPage() {
   const squadEditable =
     match?.status === 'SCHEDULED' || match?.status === 'PRE_MATCH'
 
-  const homePlayers = players.filter(
-  (player) => player.teamId === match?.homeTeam.id,
-)
+  // Keep saved squad entries visible even when a player has since transferred.
+  // The registration endpoint lists eligible players, but match history belongs
+  // to the team recorded on the original squad entry.
+  const squadCandidates = useMemo(() => {
+    const byPlayerId = new Map(players.map((player) => [player.id, player]))
 
-const awayPlayers = players.filter(
-  (player) => player.teamId === match?.awayTeam.id,
-)
+    for (const entry of squad) {
+      byPlayerId.set(entry.playerId, { ...entry.player, teamId: entry.teamId })
+    }
+
+    return Array.from(byPlayerId.values())
+  }, [players, squad])
+
+  const homePlayers = squadCandidates.filter(
+    (player) => player.teamId === match?.homeTeam.id,
+  )
+
+  const awayPlayers = squadCandidates.filter(
+    (player) => player.teamId === match?.awayTeam.id,
+  )
 
   function getSquadRole(playerId: number) {
     return squad.find((entry) => entry.playerId === playerId)?.role ?? ''
