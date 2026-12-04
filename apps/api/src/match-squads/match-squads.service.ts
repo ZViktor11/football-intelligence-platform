@@ -82,9 +82,20 @@ export class MatchSquadsService {
       throw new NotFoundException(`Player with ID ${playerId} not found`);
     }
 
-    if (player.teamId !== teamId) {
+    const membership = await tx.playerTeamMembership.findFirst({
+      where: {
+        playerId,
+        teamId,
+        seasonId: match.seasonId,
+        OR: [{ startAt: null }, { startAt: { lte: match.date } }],
+        AND: [{ OR: [{ endAt: null }, { endAt: { gte: match.date } }] }],
+      },
+      select: { id: true },
+    });
+
+    if (!membership) {
       throw new BadRequestException(
-        'Player does not belong to the selected team',
+        'Player is not registered for this team on the match date',
       );
     }
 
