@@ -142,7 +142,6 @@ function AdminMatchPage() {
 
   const [match, setMatch] = useState<Match | null>(null)
   const [accessStatus, setAccessStatus] = useState<'checking' | 'allowed' | 'denied'>('checking')
-  const [accessStatus, setAccessStatus] = useState<'checking' | 'allowed' | 'denied'>('checking')
 
   const [squad, setSquad] = useState<MatchSquadPlayer[]>([])
 
@@ -229,26 +228,6 @@ function AdminMatchPage() {
         signal: controller.signal,
       }).then(async response => {
         if (controller.signal.aborted) return
-        if (response.status === 401) { navigate('/admin/login', { replace: true }); return }
-        if (!response.ok) { setAccessStatus('denied'); return }
-        const access = await response.json() as { matchIds: number[] }
-        if (!controller.signal.aborted) {
-          setAccessStatus(access.matchIds.includes(Number(id)) ? 'allowed' : 'denied')
-        }
-      }).catch(() => { if (!controller.signal.aborted) setAccessStatus('denied') })
-    }, 0)
-    return () => { controller.abort(); window.clearTimeout(timeout) }
-  }, [id, navigate])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    const timeout = window.setTimeout(() => {
-      const token = localStorage.getItem('accessToken')
-      if (!token) { navigate('/admin/login', { replace: true }); return }
-      void fetch(API_URL + '/auth/admin-context', {
-        headers: { Authorization: 'Bearer ' + token },
-        signal: controller.signal,
-      }).then(async response => {
         if (response.status === 401) { navigate('/admin/login', { replace: true }); return }
         if (!response.ok) { setAccessStatus('denied'); return }
         const access = await response.json() as { matchIds: number[] }
@@ -2034,18 +2013,6 @@ const awayPlayers = players.filter(
   }
 
 
-
-  if (accessStatus !== 'allowed') {
-    return <main className="main">
-      <Link className="back-link" to="/admin/matches">Back to match administration</Link>
-      <section className="matches-section">
-        {accessStatus === 'checking' ? <p>Checking match permissions...</p> : <>
-          <h1>Access denied</h1>
-          <p>You do not have permission to administer this match.</p>
-        </>}
-      </section>
-    </main>
-  }
 
   if (accessStatus !== 'allowed') {
     return <main className="main">
