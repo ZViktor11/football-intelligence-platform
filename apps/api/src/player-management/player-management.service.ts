@@ -100,7 +100,7 @@ export class PlayerManagementService {
     const player = await this.prisma.player.findUnique({ where: { id: input.playerId }, select: { id: true, isActive: true } });
     if (!player?.isActive) throw new NotFoundException('Active player not found');
     const start = input.startAt ? new Date(input.startAt) : null;
-    const end = input.endAt ? new Date(input.endAt) : null;
+    const end = input.endAt ? new Date(input.endAt + 'T23:59:59.999Z') : null;
     if ((start && Number.isNaN(start.getTime())) || (end && Number.isNaN(end.getTime())) || (start && end && start > end)) {
       throw new BadRequestException('Invalid membership date interval');
     }
@@ -130,7 +130,7 @@ export class PlayerManagementService {
     });
     if (!membership) throw new NotFoundException('Membership not found');
     await this.requireTeam(actorId, membership.teamId);
-    const end = new Date(endAt);
+    const end = new Date(endAt + 'T23:59:59.999Z');
     if (Number.isNaN(end.getTime()) || (membership.startAt && end < membership.startAt)) {
       throw new BadRequestException('Invalid membership end date');
     }
