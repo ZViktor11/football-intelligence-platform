@@ -2,6 +2,8 @@ import { API_URL } from './config'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
+type AdminContext = { matchIds: number[]; canCreateMatches: boolean }
+
 type Match = {
   id: number
   status: string
@@ -14,6 +16,7 @@ type Match = {
 export default function AdminMatchesPage() {
   const navigate = useNavigate()
   const [matches, setMatches] = useState<Match[]>([])
+  const [canCreateMatches, setCanCreateMatches] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -27,16 +30,22 @@ export default function AdminMatchesPage() {
 
     async function loadMatches() {
       try {
-        const response = await fetch(API_URL + '/matches')
+        const token = localStorage.getItem('accessToken')
+        const [response, permissions] = await Promise.all([
+          fetch(API_URL + '/matches'),
+          fetch(API_URL + '/auth/admin-context', { headers: { Authorization: 'Bearer ' + token } }),
+        ])
 
-        if (!response.ok) {
+        if (!response.ok || !permissions.ok) {
           throw new Error('Failed to load matches')
         }
 
         const data: Match[] = await response.json()
+        const access: AdminContext = await permissions.json()
 
         if (active) {
-          setMatches(data)
+          setMatches(data.filter(m => access.matchIds.includes(m.id)))
+          setCanCreateMatches(access.canCreateMatches)
           setError(null)
         }
       } catch (err) {
@@ -63,9 +72,7 @@ export default function AdminMatchesPage() {
     <main className="container">
       <h1>Match administration</h1>
 
-      <p>
-        <Link to="/admin/matches/new">Create new match</Link>
-      </p>
+      {canCreateMatches && <p><Link to="/admin/matches/new">Create new match</Link></p>}
 
       {loading && <p>Loading matches...</p>}
       {error && <p role="alert">{error}</p>}
