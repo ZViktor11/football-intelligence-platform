@@ -50,7 +50,7 @@ suite('Match integrity (real database + HTTP)', () => {
     const match = await db.match.create({ data: { date: new Date(), homeTeamId: homeId, awayTeamId: away.id, seasonId: season.id, status: 'LIVE', actualStartedAt: new Date() } });
     matchId = match.id;
     const player = async (name: string, role: 'STARTER' | 'SUBSTITUTE') => {
-      const p = await db.player.create({ data: { firstName: name, lastName: 'Test', teamId: homeId } });
+      const p = await db.player.create({ data: { firstName: name, lastName: 'Test', teamId: homeId, memberships: { create: { teamId: homeId, seasonId } } } });
       await db.matchSquadPlayer.create({ data: { matchId, teamId: homeId, playerId: p.id, role } });
       return p.id;
     };
@@ -111,7 +111,7 @@ suite('Match integrity (real database + HTTP)', () => {
     } });
     squadMatchId = match.id;
     const players = await Promise.all(Array.from({ length: 12 }, (_, i) =>
-      db.player.create({ data: { firstName: 'Squad' + i, lastName: 'Test', teamId: homeId } })));
+      db.player.create({ data: { firstName: 'Squad' + i, lastName: 'Test', teamId: homeId, memberships: { create: { teamId: homeId, seasonId } } } })));
     await db.matchSquadPlayer.createMany({ data: players.slice(0, 10).map(p => ({
       matchId: squadMatchId, teamId: homeId, playerId: p.id, role: 'STARTER',
     })) });
