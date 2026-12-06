@@ -82,3 +82,74 @@ Remove-Item Env:JWT_SECRET
 ```
 
 Éles használat előtt külön PostgreSQL-felhasználó, egyedi erős jelszó, HTTPS, megfelelő proxy- és CORS-beállítás, titokkezelés és mentési stratégia szükséges. A helyi Docker adatbázis-port csak a host loopback címére van kötve. A belépési limit egy futó API-példányra vonatkozik; több szerverpéldány esetén megosztott rate-limit tároló szükséges.
+
+## A rendszer áttekintése
+
+A Football Intelligence Platform alsóbb osztályú labdarúgó-mérkőzések nyilvános követésére és szerepkörhöz kötött adminisztrációjára készült demonstrációs alkalmazás. Az adatokat egy közös **NestJS REST API** szolgálja ki a **PostgreSQL** adatbázisból, **Prisma ORM** használatával. A böngészős kliens **React/Vite**, a mobil kliens **React Native/Expo** alapú.
+
+Főbb funkciók:
+- Nyilvános bajnokság-, csapat-, játékos- és mérkőzésadatok, eredmények és tabellák.
+- Regisztrált nézők személyes kedvencei.
+- Mérkőzésállapot, gólok, lapok, cserék és mérkőzéskeretek adminisztrációja, szerveroldali jogosultság- és integritásellenőrzéssel.
+- Kaput eltalált lövések külön kapcsolható kézi számlálója; időalapú, HOME/AWAY/Pause vezérlésű labdabirtoklás.
+- A játékosprofiloktól elkülönített, szezonhoz és időszakhoz kötött csapattagságok; átigazolási előzmények.
+
+### Kódszerkezet
+
+| Könyvtár | Tartalom |
+| --- | --- |
+| `apps/api/` | NestJS REST API, Prisma adatmodell, migrációk és backend tesztek |
+| `apps/web/` | React/Vite nyilvános és adminisztrációs webes felület |
+| `apps/mobile/` | React Native/Expo mobilkliens |
+| `docs/` | Fejlesztési naplók, UAT, auditmegállapítások és MI-használati dokumentáció |
+| `skills/match-event-validation/` | Saját, újrafelhasználható fejlesztői `SKILL.md` a mérkőzéseseményekhez |
+
+### Szerepkörök
+
+| Szerepkör | Általános lehetőségek |
+| --- | --- |
+| Látogató | Publikus mérkőzések, bajnokságok, játékos- és csapatadatok olvasása |
+| Regisztrált néző | Publikus olvasás mellett saját kedvencek kezelése |
+| `MATCH_ADMIN` | Csak a hozzá rendelt mérkőzések adminisztrációja |
+| `COMPETITION_ADMIN` | Hozzárendelt bajnokságon belüli adminisztráció és játékoskezelés |
+| `SYSTEM_ADMIN` | Rendszerszintű adminisztráció, kiosztott szerepkörök kezelése |
+
+A tényleges hozzáférést az API ellenőrzi; a felhasználói felületen látható menüpont önmagában nem jogosultság.
+
+## Online demonstráció és Android-build
+
+- **Nyilvános web:** https://football-intelligence-platform-apps.vercel.app/
+- **Backend API:** https://football-intelligence-platform-hk02.onrender.com/
+- **Android EAS preview build adatlapja:** https://expo.dev/accounts/zviktor98/projects/mobile/builds/1d74ae1b-09b9-44cf-8529-b01ef8c7e01f
+
+Az APK az Expo build oldalán található letöltési lehetőségen keresztül érhető el **ha** az adott build és a letöltés nyilvánosan megosztható; az anonim letölthetőséget külön ellenőrizni kell. Az Expo build nem bizonyítja automatikusan, hogy minden készüléken működik a kliens.
+
+A tanári tesztfiókok jelszavai és az éles admin hitelesítő adatai **nem szerepelnek a publikus forráskódban**. A belépési adatokat a témavezető külön, biztonságos csatornán kapja meg. A role assignment csak a megfelelő rendszeradminisztrációs jogosultsággal állítható be.
+
+## Dokumentáció és elfogadási tesztek
+
+- [MI-használati napló](docs/ai-log.md)
+- [Összesített UAT-jegyzőkönyv](docs/uat-jegyzokonyv.md)
+- [Szezonális játékoskezelési UAT](docs/player-season-admin-uat.md)
+- [Fejlesztési és tesztelési napló](docs/2026-11-20-fejlesztes-es-teszteles.md)
+- [Projektátvizsgálás és hibajavítások](docs/2026-11-20-projekt-atvizsgalas.md)
+- [Saját match-event-validation SKILL.md](skills/match-event-validation/SKILL.md)
+
+A korábbi automatizált ellenőrzéseket a dokumentumok időponttal és – ahol rendelkezésre áll – commit/CI-azonosítóval kötik a kódhoz. Az élő webes UAT és a fizikai mobilos UAT ettől külön vizsgálat. A végleges összevonás után a **main** ág új HEAD-jén ismét ellenőrizni kell a GitHub Actions eredményét.
+
+## Ismert korlátok és leadás előtti teendők
+
+- A nézői felületek jellemzően időszakos REST-lekérdezéssel frissülnek, nem állandó WebSocket-kapcsolattal.
+- A kaput eltalált lövések manuálisan karbantartott számlálók; a gólok önmagukban nem növelik őket automatikusan.
+- A labdabirtoklás adminisztrátor által jelölt időintervallumokból keletkező becslés; a Pause nem növeli egyik csapat mért idejét sem.
+- A webes keretszerkesztő a korábban elmentett mérkőzéskeretet átigazolás után is megjeleníti (`be1ae021`); a mobilos keretszerkesztő történeti megjelenítése további ellenőrzést / esetleges javítást igényel.
+- A tanári tesztfiókoknak kiosztott jogosultságokat és a build anonim APK-letöltését a végső átadáskor ténylegesen ellenőrizni kell.
+- A végleges szakdolgozati átadáshoz a fejlesztési ágat a `main` ággal össze kell fésülni; **ez a README-bővítés önmagában nem hajtja végre az összevonást**.
+
+## Szakdolgozati kapcsolat
+
+**Cím:** Football Intelligence Platform – Alacsonyabb osztályú labdarúgó-mérkőzések élő követése és statisztikakezelése  
+**Képzés:** SZTE mérnökinformatikus BSc  
+**Témavezető:** Dr. Bilicki Vilmos
+
+A dolgozat a rendszer követelményeit, architektúráját, implementációját, tesztelését és továbbfejlesztési lehetőségeit tárgyalja. A GitHub-dokumentumok a kódszintű megismételhetőséget és a teszteredmények nyomon követését támogatják.
