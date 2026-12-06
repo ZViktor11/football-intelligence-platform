@@ -102,7 +102,6 @@ Főbb funkciók:
 | `apps/web/` | React/Vite nyilvános és adminisztrációs webes felület |
 | `apps/mobile/` | React Native/Expo mobilkliens |
 | `docs/` | Fejlesztési naplók, UAT, auditmegállapítások és MI-használati dokumentáció |
-| `skills/match-event-validation/` | Saját, újrafelhasználható fejlesztői `SKILL.md` a mérkőzéseseményekhez |
 
 ### Szerepkörök
 
@@ -128,12 +127,9 @@ A tanári tesztfiókok jelszavai és az éles admin hitelesítő adatai **nem sz
 
 ## Dokumentáció és elfogadási tesztek
 
-- [MI-használati napló](docs/ai-log.md)
-- [Összesített UAT-jegyzőkönyv](docs/uat-jegyzokonyv.md)
 - [Szezonális játékoskezelési UAT](docs/player-season-admin-uat.md)
 - [Fejlesztési és tesztelési napló](docs/2026-11-20-fejlesztes-es-teszteles.md)
 - [Projektátvizsgálás és hibajavítások](docs/2026-11-20-projekt-atvizsgalas.md)
-- [Saját match-event-validation SKILL.md](skills/match-event-validation/SKILL.md)
 
 A korábbi automatizált ellenőrzéseket a dokumentumok időponttal és – ahol rendelkezésre áll – commit/CI-azonosítóval kötik a kódhoz. Az élő webes UAT és a fizikai mobilos UAT ettől külön vizsgálat. A végleges összevonás után a **main** ág új HEAD-jén ismét ellenőrizni kell a GitHub Actions eredményét.
 
