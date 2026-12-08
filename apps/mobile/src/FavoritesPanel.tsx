@@ -1,3 +1,4 @@
+import { colors } from './theme';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, Text, TextInput, View } from 'react-native';
 import { authenticatedFetch, SessionExpiredError } from './apiClient';
@@ -47,7 +48,7 @@ export type FavoritesState = ReturnType<typeof useFavorites>;
 export function FavoriteStar({ state, kind, id }: { state: FavoritesState; kind: Kind; id: number }) {
   const selected = state.favorites.some(f => f[kind]?.id === id);
   return <Pressable accessibilityRole="button" accessibilityLabel={selected ? 'Remove from favorites' : 'Add to favorites'} accessibilityState={{ selected, disabled: state.busy }} disabled={state.busy} onPress={() => void state.change(kind, id, selected ? 'DELETE' : 'PUT')} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
-    <Text style={{ color: selected ? '#facc15' : '#cbd5e1', fontSize: 28 }}>{selected ? '★' : '☆'}</Text>
+    <Text style={{ color: selected ? colors.warning : colors.mutedLight, fontSize: 28 }}>{selected ? '★' : '☆'}</Text>
   </Pressable>;
 }
 
@@ -69,24 +70,24 @@ export function FavoritesPanel({ state, onOpen }: { state: FavoritesState; onOpe
     return () => { active = false; };
   }, [kind, open]);
 
-  const button = (label: string, action: () => void, key = label) => <Pressable key={key} onPress={action} style={{ padding: 10, backgroundColor: '#334155', borderRadius: 8 }} accessibilityRole="button"><Text style={{ color: '#f8fafc' }}>{label}</Text></Pressable>;
+  const button = (label: string, action: () => void, key = label) => <Pressable key={key} onPress={action} style={{ padding: 10, backgroundColor: colors.cardMuted, borderRadius: 8 }} accessibilityRole="button"><Text style={{ color: colors.text }}>{label}</Text></Pressable>;
   return <View style={{ gap: 8, paddingVertical: 12 }}>
     {button(open ? 'Hide favorites' : 'My favorites', () => setOpen(!open))}
     {open && <>
-      {error || state.error ? <Text style={{ color: '#fca5a5' }}>{error || state.error}</Text> : null}
+      {error || state.error ? <Text style={{ color: colors.error }}>{error || state.error}</Text> : null}
       {favorites.map(f => {
         const type = kinds.find(k => f[k] !== null);
         const target = type && f[type];
         if (!type || !target) return null;
         return <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Text style={{ flex: 1, color: '#7dd3fc' }} accessibilityRole="link" onPress={() => onOpen(type, target.id)}>{title(target)} ({type})</Text>
+          <Text style={{ flex: 1, color: colors.accentSoft }} accessibilityRole="link" onPress={() => onOpen(type, target.id)}>{title(target)} ({type})</Text>
           <FavoriteStar state={state} kind={type} id={target.id} />
         </View>;
       })}
-      {!favorites.length && <Text style={{ color: '#cbd5e1' }}>No favorites yet.</Text>}
+      {!favorites.length && <Text style={{ color: colors.mutedLight }}>No favorites yet.</Text>}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{kinds.map(k => button(k === kind ? '✓ ' + k : k, () => { setKind(k); setTargets([]); setQuery(''); }, k))}</View>
-      <TextInput value={query} onChangeText={setQuery} placeholder="Search items" placeholderTextColor="#94a3b8" style={{ color: '#fff', padding: 10, backgroundColor: '#1e293b', borderRadius: 8 }} />
-      {targets.filter(t => title(t).toLowerCase().includes(query.toLowerCase())).slice(0, 15).map(t => <View key={t.id} style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ flex: 1, color: '#7dd3fc' }} accessibilityRole="link" onPress={() => onOpen(kind, t.id)}>{title(t)}</Text><FavoriteStar state={state} kind={kind} id={t.id} /></View>)}
+      <TextInput value={query} onChangeText={setQuery} placeholder="Search items" placeholderTextColor=colors.muted style={{ color: colors.text, padding: 10, backgroundColor: colors.surfaceAlt, borderRadius: 8 }} />
+      {targets.filter(t => title(t).toLowerCase().includes(query.toLowerCase())).slice(0, 15).map(t => <View key={t.id} style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ flex: 1, color: colors.accentSoft }} accessibilityRole="link" onPress={() => onOpen(kind, t.id)}>{title(t)}</Text><FavoriteStar state={state} kind={kind} id={t.id} /></View>)}
     </>}
   </View>;
 }
