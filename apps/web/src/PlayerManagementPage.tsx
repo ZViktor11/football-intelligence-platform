@@ -101,14 +101,20 @@ export default function PlayerManagementPage() {
           <button type="submit" disabled={busy}>{editing ? 'Save changes' : 'Create player'}</button>
           {editing && <button type="button" disabled={busy} onClick={resetProfile}>Cancel editing</button>}
         </form>
+        <h2>Player portrait</h2>
+        <label htmlFor="pm-image-player">Choose player</label>
+        <select id="pm-image-player" value={playerId} onChange={e => setPlayerId(e.target.value)}>
+          <option value="">Select a player</option>
+          {context.players.map(p => <option value={p.id} key={p.id}>{p.lastName} {p.firstName} (#{p.id})</option>)}
+        </select>
+        {selected && <ImageUploadControl key={'player-'+selected.id} kind="player" id={selected.id}
+          name={selected.firstName + ' ' + selected.lastName} onChanged={() => void reload()} />}
         <h2>Player directory</h2>
         {context.players.length === 0 && <p>No registered players yet.</p>}
         <ul>{context.players.map(p => <li key={p.id}>
           <EntityImage kind="player" id={p.id} name={p.firstName + ' ' + p.lastName} />{' '}
           <strong>{p.firstName} {p.lastName}</strong> {p.position ?? ''} <button type="button" onClick={() => editProfile(p)}>Edit</button>
         </li>)}</ul>
-        {selected && <ImageUploadControl key={'player-'+selected.id} kind="player" id={selected.id}
-          name={selected.firstName + ' ' + selected.lastName} onChanged={() => void reload()} />}
       </section>
       <section className="matches-section">
         <h2>Team badge upload</h2>
