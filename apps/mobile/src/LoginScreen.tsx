@@ -81,7 +81,7 @@ export function LoginScreen({
             value={email}
             onChangeText={setEmail}
             placeholder="admin@example.com"
-            placeholderTextColor=colors.muted
+            placeholderTextColor={colors.muted}
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
@@ -94,7 +94,7 @@ export function LoginScreen({
             value={password}
             onChangeText={setPassword}
             placeholder="Password"
-            placeholderTextColor=colors.muted
+            placeholderTextColor={colors.muted}
             secureTextEntry
             editable={!loading}
           />
@@ -113,7 +113,7 @@ export function LoginScreen({
             accessibilityRole="button"
           >
             {loading ? (
-              <ActivityIndicator color=colors.background />
+              <ActivityIndicator color={colors.background} />
             ) : (
               <Text style={styles.loginButtonText}>
                 {register ? 'Register' : 'Sign in'}
