@@ -1,3 +1,4 @@
+import { colors } from './theme';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -60,7 +61,7 @@ function CompetitionSeason({ season }: { season: Season }) {
   return <>
     <View style={styles.card}>
       <Text style={styles.heading}>{season.name} · Standings</Text>
-      {error ? <Text style={styles.muted}>{error}</Text> : standings === null ? <ActivityIndicator color="#38bdf8" /> :
+      {error ? <Text style={styles.muted}>{error}</Text> : standings === null ? <ActivityIndicator color=colors.accent /> :
         standings.length === 0 ? <Text style={styles.muted}>No standings available.</Text> :
           standings.map(row => <View key={row.teamId} style={styles.row}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -104,7 +105,7 @@ export function PublicDetail({ kind, id, onBack }: { kind: DetailKind | null; id
       <Text style={styles.link} accessibilityRole="button" onPress={onBack}>← Back</Text>
       {!valid ? <Text style={styles.muted}>Invalid detail page.</Text> : error ?
         <View style={styles.card}><Text style={styles.muted}>{error}</Text><Text style={styles.link} accessibilityRole="button" onPress={() => { setError(''); setRetry(n => n + 1); }}>Retry</Text></View> :
-        !data ? <ActivityIndicator color="#38bdf8" size="large" /> : <>
+        !data ? <ActivityIndicator color=colors.accent size="large" /> : <>
           <View style={styles.card}>
             <Text style={styles.muted}>{kind?.toUpperCase()}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -145,12 +146,12 @@ export function PublicDetail({ kind, id, onBack }: { kind: DetailKind | null; id
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0f172a' },
+  container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16, gap: 12 },
-  card: { backgroundColor: '#1e293b', padding: 16, borderRadius: 12, gap: 10 },
-  title: { fontSize: 24, fontWeight: '700', color: '#f8fafc' },
-  heading: { fontSize: 17, fontWeight: '700', color: '#f8fafc' },
-  muted: { color: '#cbd5e1' },
-  link: { color: '#7dd3fc', textDecorationLine: 'underline', paddingVertical: 6, fontSize: 16 },
-  row: { borderBottomWidth: 1, borderBottomColor: '#334155', paddingVertical: 6, gap: 4 },
+  card: { backgroundColor: colors.surfaceAlt, padding: 16, borderRadius: 12, gap: 10 },
+  title: { fontSize: 24, fontWeight: '700', color: colors.text },
+  heading: { fontSize: 17, fontWeight: '700', color: colors.text },
+  muted: { color: colors.mutedLight },
+  link: { color: colors.accentSoft, textDecorationLine: 'underline', paddingVertical: 6, fontSize: 16 },
+  row: { borderBottomWidth: 1, borderBottomColor: colors.cardMuted, paddingVertical: 6, gap: 4 },
 });
