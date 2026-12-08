@@ -1,6 +1,7 @@
 import { API_URL } from './config'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import EntityImage from './EntityImage'
 
 type AdminContext = { matchIds: number[]; canCreateMatches: boolean }
 
@@ -9,8 +10,8 @@ type Match = {
   status: string
   homeScore: number
   awayScore: number
-  homeTeam?: { name: string }
-  awayTeam?: { name: string }
+  homeTeam?: { id: number; name: string }
+  awayTeam?: { id: number; name: string }
 }
 
 export default function AdminMatchesPage() {
@@ -70,41 +71,36 @@ export default function AdminMatchesPage() {
 
   return (
     <main className="container">
-      <h1>Match administration</h1>
-
-      {canCreateMatches && <p><Link to="/admin/matches/new">Create new match</Link></p>}
-
-      {loading && <p>Loading matches...</p>}
-      {error && <p role="alert">{error}</p>}
-
-      {!loading && matches.length === 0 && !error && (
-        <p>No matches found.</p>
-      )}
-
-      {matches.map((match) => (
-        <div
-          key={match.id}
-          style={{
-            padding: '16px',
-            marginBottom: '12px',
-            border: '1px solid #ddd',
-            borderRadius: '8px',
-          }}
-        >
-          <strong>
-            {match.homeTeam?.name ?? 'Home team'} vs{' '}
-            {match.awayTeam?.name ?? 'Away team'}
-          </strong>
-
-          <p>
-            {match.homeScore} – {match.awayScore} | {match.status}
-          </p>
-
-          <Link to={`/admin/matches/${match.id}`}>
-            Manage match
-          </Link>
+      <section className="admin-panel-title">
+        <p className="eyebrow">Match administration</p>
+        <div className="section-heading">
+          <div>
+            <h1>Your matches</h1>
+            <p>Manage events and squads for matches assigned to your account.</p>
+          </div>
+          {canCreateMatches && <Link className="ui-link-button" to="/admin/matches/new">+ Create new match</Link>}
         </div>
-      ))}
+      </section>
+
+      {loading && <div className="empty-state">Loading your matches…</div>}
+      {error && <p className="form-alert form-alert--error" role="alert">{error}</p>}
+      {!loading && matches.length === 0 && !error && <div className="empty-state">No matches assigned to your account.</div>}
+      <div className="admin-match-list">
+        {matches.map(match => (
+          <article key={match.id} className="admin-match-card">
+            <div className="admin-match-card__top">
+              <div className="admin-match-card__teams">
+                {match.homeTeam && <EntityImage kind="team" id={match.homeTeam.id} name={match.homeTeam.name} />}
+                <strong>{match.homeTeam?.name ?? 'Home team'} <span>vs</span> {match.awayTeam?.name ?? 'Away team'}</strong>
+                {match.awayTeam && <EntityImage kind="team" id={match.awayTeam.id} name={match.awayTeam.name} />}
+              </div>
+              <span className={`match-status match-status-${match.status.toLowerCase()}`}>{match.status.replace('_', ' ')}</span>
+            </div>
+            <div className="admin-match-card__meta">Score: <strong className="admin-match-card__score">{match.homeScore} – {match.awayScore}</strong></div>
+            <Link className="admin-match-card__link" to={`/admin/matches/${match.id}`}>Manage match →</Link>
+          </article>
+        ))}
+      </div>
     </main>
   )
 }
