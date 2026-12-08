@@ -1,15 +1,16 @@
 /* Football Intelligence design system – shared across public and administration views. */
 :root{
-  --brand:#138657;--brand-deep:#0f6542;--brand-ink:#0c4a32;--brand-tint:#e8f6ee;
-  --canvas:#f5f8f6;--surface:#fff;--surface-muted:#f9fbfa;
-  --ink:#1d3025;--muted:#64776a;--border:#dce7df;
+  --brand:#11875D;--brand-deep:#0B5D40;--brand-ink:#0B5D40;--brand-tint:#e8f6ee;
+  --canvas:#F6F8F7;--surface:#FFFFFF;--surface-muted:#f9fbfa;
+  --ink:#1F2937;--muted:#6B7280;--border:#D9E2DD;
+  --success:#16A34A;--warning:#D97706;--danger:#DC2626;--info:#2563EB;
   --radius:12px;--radius-lg:20px;--shadow-soft:0 6px 26px rgba(14,48,30,.055);
 }
 body{background:var(--canvas)}
 .app{background:var(--canvas);color:var(--ink);min-height:100vh}
 .header{position:relative;z-index:5;gap:14px;padding:17px max(24px,calc((100% - 1220px)/2));border-bottom:1px solid var(--border);box-shadow:0 2px 20px rgba(10,32,19,.025)}
 .header .brand{font-size:17px;white-space:nowrap;letter-spacing:-.02em;color:var(--ink)}
-.brand-mark{width:42px;height:42px;background:linear-gradient(145deg,#168d5e,#0e6141);border-radius:13px;box-shadow:0 5px 14px #16794a25}
+.brand-mark{width:42px;height:42px;background:linear-gradient(145deg,#11875D,#0B5D40);border-radius:13px;box-shadow:0 5px 14px #16794a25}
 .navigation{gap:4px 6px}
 .navigation a{padding:9px 11px;border-radius:10px;color:#496253;transition:background .15s,color .15s}
 .navigation a:hover,.navigation a:focus-visible,.navigation a[aria-current="page"]{background:var(--brand-tint);color:var(--brand-deep)}
@@ -41,11 +42,11 @@ body{background:var(--canvas)}
 .team strong{font-size:16px;color:#213b2b}
 .team .entity-image{margin-bottom:3px}
 .score strong{font-size:29px;font-variant-numeric:tabular-nums;letter-spacing:-.045em;color:#183b29}
-.match-status-live{background:#dff8e9;color:#12693e!important}
-.match-status-pre_match{background:#e8f1ff;color:#2d5a92!important}
-.match-status-scheduled{background:#f1f3f2;color:#59675e!important}
-.match-status-finished{background:#e9eeee;color:#53645a!important}
-.match-status-half_time{background:#fff3dc;color:#925b14!important}
+.match-status-live{background:#def7e7;color:#11783d!important;border:1px solid #b0e8c1}
+.match-status-pre_match{background:#e8f0ff;color:#2563EB!important;border:1px solid #c6d9fc}
+.match-status-scheduled{background:#f1f3f2;color:#59675e!important;border:1px solid #e0e5e1}
+.match-status-finished{background:#e9eeee;color:#53645a!important;border:1px solid #dae1dd}
+.match-status-half_time{background:#fff3dc;color:#b45309!important;border:1px solid #f1d2a3}
 .team-directory-card{background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-soft);transition:border-color .15s,transform .15s}
 a.team-directory-card:hover{border-color:#9dccb1;transform:translateY(-2px)}
 .team-directory-card .entity-image{margin-bottom:10px}
@@ -80,8 +81,8 @@ a.team-directory-card:hover{border-color:#9dccb1;transform:translateY(-2px)}
 .app button:disabled{opacity:.55}
 .app :is(input,select,textarea,button,a):focus-visible{outline:3px solid #8cccad;outline-offset:2px}
 .form-alert{margin:12px 0;padding:13px 15px;border-radius:11px;font-size:13px;font-weight:600;line-height:1.5}
-.form-alert--error{background:#fff1f0;color:#a52c27;border:1px solid #f1cac6}
-.form-alert--success{background:#e7f7ed;color:#136b43;border:1px solid #bce7cd}
+.form-alert--error{background:#fff1f0;color:#b91c1c;border:1px solid #f1cac6}
+.form-alert--success{background:#e7f7ed;color:#166534;border:1px solid #bce7cd}
 /* Authentication card */
 .auth-shell{max-width:520px;margin:12px auto 0!important;padding:36px 38px!important}
 .auth-shell__icon{display:grid;place-items:center;width:50px;height:50px;border-radius:14px;background:var(--brand-tint);color:var(--brand-deep);font-size:21px;font-weight:850;margin-bottom:22px}
@@ -142,3 +143,11 @@ a.team-directory-card:hover{border-color:#9dccb1;transform:translateY(-2px)}
 /* Header utility actions stay visually distinct from primary form actions. */
 .app .header-auth button.auth-link{min-height:39px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--brand-deep);padding:9px 12px;font-size:12px;box-shadow:none}
 .app .header-auth button.auth-link:hover:not(:disabled){background:var(--brand-tint);border-color:#cfe7d9;box-shadow:none}
+
+/* Explicit, recognizable action colors from the agreed palette. */
+.app .ui-link-button,.app button:not(.favorite-star):not(.btn-secondary):not(.form-secondary):not(.auth-link){background:var(--brand);border-color:var(--brand)}
+.app .ui-link-button:hover,.app button:not(.favorite-star):not(.btn-secondary):not(.form-secondary):not(.auth-link):hover:not(:disabled){background:var(--brand-deep)}
+.app button.btn-danger,.app button.danger,.app button.delete-button{background:var(--danger)!important;border-color:var(--danger)!important;color:white}
+.app .match-status-live,.app .match-status-half_time,.app .match-status-scheduled,.app .match-status-pre_match,.app .match-status-finished{font-weight:800;letter-spacing:.025em}
+.app .header{border-bottom:2px solid #cce6d8}
+.app .navigation a[aria-current="page"]{box-shadow:inset 0 -2px 0 var(--brand);color:var(--brand-deep)}
