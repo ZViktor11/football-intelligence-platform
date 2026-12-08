@@ -106,6 +106,7 @@ model Team {
   players           Player[]
   memberships       PlayerTeamMembership[]
   staffMembers      StaffMember[]
+  imageAsset        ImageAsset?
   matchEvents       MatchEvent[]
   matchSquadEntries MatchSquadPlayer[]
   favorites         Favorite[]
@@ -132,6 +133,7 @@ model Player {
   matchSquadEntries     MatchSquadPlayer[]
   favorites             Favorite[]
   memberships           PlayerTeamMembership[]
+  imageAsset            ImageAsset?
 
   teamId Int?
   team   Team? @relation(fields: [teamId], references: [id], onDelete: SetNull)
@@ -157,6 +159,18 @@ model PlayerTeamMembership {
 
   @@index([playerId, seasonId])
   @@index([teamId, seasonId])
+}
+
+// Store binary files separately so public JSON lists never include image bytes.
+model ImageAsset {
+  id Int @id @default(autoincrement())
+  teamId Int? @unique
+  team Team? @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  playerId Int? @unique
+  player Player? @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  mimeType String
+  bytes Bytes
+  updatedAt DateTime @updatedAt
 }
 
 model StaffMember {
