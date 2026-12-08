@@ -2192,7 +2192,7 @@ function AdminMatchPage() {
             <h2>Match controls</h2>
 
             {renderStatusControls()}
-            <MatchStatistics match={match} token={localStorage.getItem('accessToken')} onChanged={loadMatch} onSessionExpired={() => { localStorage.removeItem('accessToken'); navigate('/admin/login') }} />
+            <MatchStatistics match={match} events={events} token={localStorage.getItem('accessToken')} onChanged={loadMatch} onSessionExpired={() => { localStorage.removeItem('accessToken'); navigate('/admin/login') }} />
 
           </div>
 
