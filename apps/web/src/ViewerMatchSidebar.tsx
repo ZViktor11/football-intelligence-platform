@@ -16,9 +16,6 @@ export default function ViewerMatchSidebar({ match }: { match: MatchInfo }) {
   const [error, setError] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
-    setStandings([])
-    setLoaded(false)
-    setError(false)
     fetch(`${API_URL}/seasons/${match.season.id}/standings`, { signal: controller.signal })
       .then(async response => {
         if (!response.ok) throw new Error('Standings unavailable')
