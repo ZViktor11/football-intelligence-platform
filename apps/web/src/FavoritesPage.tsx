@@ -46,29 +46,74 @@ export default function FavoritesPage() {
     } catch (err) { setError(String(err)) } finally { setBusy(false) }
   }
 
-  return <main className="main"><section className="matches-section">
-    <h1>{token ? 'My favorites' : register ? 'Create viewer account' : 'Viewer sign in'}</h1>
-    {error && <p role="alert">{error}</p>}
-    {!token ? <form onSubmit={authenticate}>
-      <label>Email<input type="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
-      <label>Password<input type="password" required minLength={register ? 8 : undefined} value={password} onChange={e => setPassword(e.target.value)} /></label>
-      <button disabled={busy} type="submit">{register ? 'Register' : 'Sign in'}</button>
-      <button type="button" disabled={busy} onClick={() => { setError(''); navigate(register ? '/login' : '/register') }}>{register ? 'Already have an account?' : 'Create account'}</button>
-    </form> : <>
-      <button onClick={signOut} disabled={updating}>Sign out</button>
-      <form onSubmit={e => { e.preventDefault(); void change(kind, Number(targetId), 'PUT') }}>
-        <label>Favorite type<select value={kind} onChange={e => { setKind(e.target.value as Kind); setTargets([]); setTargetId('') }}>{kinds.map(k => <option key={k}>{k}</option>)}</select></label>
-        <label>Search list<select required value={targetId} onChange={e => setTargetId(e.target.value)}><option value="">Select an item</option>{targets.map(t => <option key={t.id} value={t.id}>{title(t)}</option>)}</select></label>
+  if (!token) {
+    return <main className="main">
+      <section className="auth-shell" aria-labelledby="viewer-auth-heading">
+        <div className="auth-shell__icon" aria-hidden="true">FI</div>
+        <p className="eyebrow">Football Intelligence account</p>
+        <h1 id="viewer-auth-heading">{register ? 'Create your account' : 'Welcome back'}</h1>
+        <p className="auth-shell__description">
+          {register ? 'Join the match centre to follow your favourite teams, players and competitions.' : 'Sign in to manage your favourite football teams, players and matches.'}
+        </p>
+        <form className="auth-form" onSubmit={authenticate}>
+          <div className="auth-form__field">
+            <label htmlFor="viewer-email">Email address</label>
+            <input id="viewer-email" type="email" placeholder="you@example.com" autoComplete="email" required
+              value={email} onChange={e => setEmail(e.target.value)} />
+          </div>
+          <div className="auth-form__field">
+            <label htmlFor="viewer-password">Password</label>
+            <input id="viewer-password" type="password" placeholder={register ? 'Create a password' : 'Enter your password'}
+              autoComplete={register ? 'new-password' : 'current-password'} required
+              minLength={register ? 8 : undefined} value={password} onChange={e => setPassword(e.target.value)} />
+          </div>
+          {register && <span className="auth-form__hint">Use at least eight characters.</span>}
+          {error && <p className="form-alert form-alert--error" role="alert">{error}</p>}
+          <div className="auth-form__actions">
+            <button disabled={busy} type="submit">{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}</button>
+          </div>
+        </form>
+        <div className="auth-shell__footer">
+          {register ? 'Already have an account?' : 'New to Football Intelligence?'}{' '}
+          <Link to={register ? '/login' : '/register'} onClick={() => setError('')}>
+            {register ? 'Sign in' : 'Create an account'}
+          </Link>
+        </div>
+      </section>
+    </main>
+  }
+
+  return <main className="main">
+    <section className="matches-section">
+      <div className="section-heading">
+        <div><p className="eyebrow">Your match centre</p><h1>My favorites</h1></div>
+        <button type="button" className="btn-secondary" disabled={updating} onClick={signOut}>Sign out</button>
+      </div>
+      {error && <p role="alert" className="form-alert form-alert--error">{error}</p>}
+      <form className="favorites-form" onSubmit={e => { e.preventDefault(); void change(kind, Number(targetId), 'PUT') }}>
+        <div><label htmlFor="favorite-type">Favorite type</label>
+          <select id="favorite-type" value={kind} onChange={e => { setKind(e.target.value as Kind); setTargets([]); setTargetId('') }}>
+            {kinds.map(k => <option key={k}>{k}</option>)}
+          </select></div>
+        <div><label htmlFor="favorite-target">Choose an item</label>
+          <select id="favorite-target" required value={targetId} onChange={e => setTargetId(e.target.value)}>
+            <option value="">Select an item</option>
+            {targets.map(t => <option key={t.id} value={t.id}>{title(t)}</option>)}
+          </select></div>
         <button disabled={updating || !ready || !targetId}>Add favorite</button>
       </form>
-      <ul>{favorites.map(f => {
+      <ul className="favorites-list">{favorites.map(f => {
         const type = kinds.find(k => f[k] !== null)
         const target = type && f[type]
         if (!type || !target) return null
         const path = '/' + (type === 'match' ? 'matches' : type + 's') + '/' + target.id
-        return <li key={f.id}><Link to={path}>{title(target)}</Link> ({type}) <button disabled={updating || !ready} onClick={() => void change(type, target.id, 'DELETE')}>Remove</button></li>
+        return <li key={f.id}>
+          <div><span className="eyebrow">{type}</span><Link to={path}>{title(target)}</Link></div>
+          <button type="button" className="btn-secondary" disabled={updating || !ready}
+            onClick={() => void change(type, target.id, 'DELETE')}>Remove</button>
+        </li>
       })}</ul>
-      {!ready ? <p>Loading favorites...</p> : !favorites.length && <p>No favorites yet.</p>}
-    </>}
-  </section></main>
+      {!ready ? <p>Loading favorites...</p> : !favorites.length && <div className="empty-state">No favorites yet. Add one using the form above.</div>}
+    </section>
+  </main>
 }
