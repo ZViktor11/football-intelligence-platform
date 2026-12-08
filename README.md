@@ -149,3 +149,26 @@ A korábbi automatizált ellenőrzéseket a dokumentumok időponttal és – aho
 **Témavezető:** Dr. Bilicki Vilmos
 
 A dolgozat a rendszer követelményeit, architektúráját, implementációját, tesztelését és továbbfejlesztési lehetőségeit tárgyalja. A GitHub-dokumentumok a kódszintű megismételhetőséget és a teszteredmények nyomon követését támogatják.
+
+### Csapatlogók és játékosprofilképek (képfeltöltés)
+
+Az adminisztrátori webes felületeken egy helyi **PNG, JPEG vagy WebP** fájl választható ki. A böngésző legfeljebb 640×640 képpontos WebP képpé alakítja (a PNG átlátszóságát megtartva), majd az API-ba küldi. Az API maximum **512 KiB** bináris képméretet enged, ellenőrzi a fájl aláírását, és az adatok a PostgreSQL `ImageAsset` táblájában maradnak meg a Render újraindítása után is. **Nincs szükség külön képfelhő-fiókra**, de a képek helyet foglalnak az adatbázisban; nagy mennyiségű képhez később objektumtároló ajánlott.
+
+Az új adatbázistábla telepítése kötelező **mielőtt** az új képfeltöltési végpontokat használod:
+
+```powershell
+cd apps/api
+npx prisma migrate deploy
+npx prisma generate
+```
+
+A `DATABASE_URL` értékét különösen gondosan ellenőrizd. **Éles adatbázisra csak a megfelelő, jóváhagyott migrációs folyamattal futtasd**, előzetes mentés / ellenőrzés után. A GitHub Actions külön, eldobható PostgreSQL adatbázison ellenőrzi a migrációkat, az nem migrálja az éles Neon-adatbázist.
+
+- `GET /media/teams/:id`, `GET /media/players/:id` – nyilvános, csak képadatot visszaadó végpont; nem létező képnél 404, a kliens helyettesítő avatart jelenít meg.
+- `POST /media/teams/:id`, `POST /media/players/:id` – `SYSTEM_ADMIN` vagy a célszervezethez jogosult `COMPETITION_ADMIN` számára. JSON body: `{ "mimeType": "image/webp", "base64": "<base64 encoded file>" }`.
+- `DELETE /media/teams/:id`, `DELETE /media/players/:id` – megfelelő jogosultsággal kép törlése.
+- Feltöltés a `/admin/system` (csapat) és `/admin/players` (csapat és játékos) oldalakon; a nyilvános webes adatlapokon és mérkőzéseknél a képek automatikusan megjelennek.
+
+Ez **valódi fájlfeltöltés** a böngésző fájlválasztójából. A HTTP-törzs JSON/BASE64 kódolású, nem `multipart/form-data`; a fájladat az API-ban bináris `BYTEA` tartalomként kerül eltárolásra. A kliens nem tölti fel automatikusan a választott képet; külön `Upload image` művelet szükséges.
+
+Az Android-klienshez a feltöltés és a képek teljes körű, natív megjelenítésének integrálása későbbi feladat. A valódi klubcímerekhez és játékosfotókhoz a felhasználási jogosultságokról és az érintettek személyiségi jogaival összhangban történő kezelésről gondoskodni kell.
