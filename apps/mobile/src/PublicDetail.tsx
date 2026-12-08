@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { FavoriteStar } from './FavoritesPanel';
 import { useSession } from './sessionContext';
 import { API_URL } from './config';
+import { EntityImage } from './EntityImage';
 
 export type DetailKind = 'player' | 'team' | 'competition';
 type Named = { id: number; name: string };
@@ -62,7 +63,10 @@ function CompetitionSeason({ season }: { season: Season }) {
       {error ? <Text style={styles.muted}>{error}</Text> : standings === null ? <ActivityIndicator color="#38bdf8" /> :
         standings.length === 0 ? <Text style={styles.muted}>No standings available.</Text> :
           standings.map(row => <View key={row.teamId} style={styles.row}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <EntityImage kind="team" id={row.teamId} name={row.teamName} size={26} />
             <Text style={styles.link} accessibilityRole="link" onPress={() => open('team', row.teamId)}>{row.position}. {row.teamName}</Text>
+            </View>
             <Text style={styles.muted}>{row.points} pts · {row.played} played</Text>
           </View>)}
     </View>
@@ -104,6 +108,7 @@ export function PublicDetail({ kind, id, onBack }: { kind: DetailKind | null; id
           <View style={styles.card}>
             <Text style={styles.muted}>{kind?.toUpperCase()}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {kind !== 'competition' && <EntityImage kind={kind!} id={id} name={title(data)} size={70} />}
               <Text style={[styles.title, { flex: 1 }]}>{title(data)}</Text>
               {session && kind && <FavoriteStar state={favorites} kind={kind} id={id} />}
             </View>
@@ -123,6 +128,7 @@ export function PublicDetail({ kind, id, onBack }: { kind: DetailKind | null; id
           {data.players && <View style={styles.card}>
             <Text style={styles.heading}>Squad</Text>
             {data.players.map(p => <View key={p.id} style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <EntityImage kind="player" id={p.id} name={playerName(p)} size={28} />
               <Text style={[styles.link, { flex: 1 }]} accessibilityRole="link" onPress={() => open('player', p.id)}>{playerName(p)}{p.position ? ' · ' + p.position : ''}</Text>
               {session && <FavoriteStar state={favorites} kind="player" id={p.id} />}
             </View>)}
