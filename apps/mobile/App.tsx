@@ -13,6 +13,7 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
 import { API_URL } from './src/config';
+import { EntityImage } from './src/EntityImage';
 import { authenticatedFetch, SessionExpiredError } from './src/apiClient';
 import { deleteMatchEvent } from './src/matchEvents';
 import { RecordGoal } from './src/RecordGoal';
@@ -109,8 +110,14 @@ function MatchCard({ match }: { match: Match }) {
 
       <View style={styles.scoreRow}>
         <View style={styles.teams}>
-          <Text style={styles.teamName}>{match.homeTeam.name}</Text>
-          <Text style={styles.teamName}>{match.awayTeam.name}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <EntityImage kind="team" id={match.homeTeam.id} name={match.homeTeam.name} size={28} />
+            <Text style={styles.teamName}>{match.homeTeam.name}</Text>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <EntityImage kind="team" id={match.awayTeam.id} name={match.awayTeam.name} size={28} />
+            <Text style={styles.teamName}>{match.awayTeam.name}</Text>
+          </View>
         </View>
 
         <View style={styles.scores}>
@@ -476,6 +483,7 @@ export function MatchDetail({
                   </View>
                   {[match.homeTeam, match.awayTeam].map(team => (
                     <View key={team.id} style={{ flexDirection: 'row', alignItems: 'center' }}>
+                      <EntityImage kind="team" id={team.id} name={team.name} size={34} />
                       <Text style={[styles.detailTeams, styles.detailLink, { flex: 1 }]} accessibilityRole="link" onPress={() => openDetail('team', team.id)}>{team.name}</Text>
                       {favorites && <FavoriteStar state={favorites} kind="team" id={team.id} />}
                     </View>
@@ -501,6 +509,7 @@ export function MatchDetail({
                         <Text style={styles.competition}>{role === 'STARTER' ? 'Starting lineup' : 'Substitutes'}</Text>
                         {squad.filter(entry => entry.teamId === team.id && entry.role === role).map(entry => (
                           <View key={entry.playerId} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 36 }}>
+                            <EntityImage kind="player" id={entry.playerId} name={entry.player ? entry.player.firstName + ' ' + entry.player.lastName : 'Player'} size={28} />
                             <Text style={{ flex: 1, color: '#f8fafc' }}>{playerLink(entry.playerId, entry.player ? `${entry.player.firstName} ${entry.player.lastName}` : `Player ${entry.playerId}`)}</Text>
                             {favorites && <FavoriteStar state={favorites} kind="player" id={entry.playerId} />}
                           </View>
