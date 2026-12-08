@@ -268,3 +268,57 @@ body:has(.viewer-theme){background:#050e0e}
   .viewer-theme .match-statistics .stat-comparison__title{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.viewer-theme a,.viewer-theme .viewer-match-tab{transition:none}}
+
+/* Refined match navigation: override the generic primary-button skin.
+   A dark, transparent tab row with a short green underline only for active tab. */
+.viewer-theme .viewer-match-tabs {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:0;
+  background:transparent;
+  border-bottom:1px solid #244036;
+  border-radius:0;
+  margin:13px 0 17px;
+  padding:0 10px;
+}
+.viewer-theme .viewer-match-tabs button.viewer-match-tab:not(.favorite-star):not(.btn-secondary):not(.form-secondary):not(.auth-link) {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  color:#aab8b2;
+  background:transparent;
+  border:0;
+  border-bottom:2px solid transparent;
+  border-radius:0;
+  box-shadow:none;
+  font-size:13px;
+  font-weight:650;
+  min-height:46px;
+  padding:10px 14px 12px;
+  transition:color .15s,background .15s,border-color .15s;
+}
+.viewer-theme .viewer-match-tabs button.viewer-match-tab:hover:not(:disabled) {
+  color:#f2fff8;
+  background:#112820;
+  box-shadow:none;
+}
+.viewer-theme .viewer-match-tabs button.viewer-match-tab--active:not(.favorite-star):not(.btn-secondary):not(.form-secondary):not(.auth-link),
+.viewer-theme .viewer-match-tabs button.viewer-match-tab--active:not(.favorite-star):not(.btn-secondary):not(.form-secondary):not(.auth-link):hover:not(:disabled) {
+  color:#40e790;
+  background:transparent;
+  border-bottom-color:#00e17b;
+  box-shadow:none;
+}
+.viewer-theme .viewer-match-tabs .viewer-match-tab span[aria-hidden="true"] {font-size:15px;line-height:1}
+.viewer-theme .viewer-overview-panel {padding:24px}
+.viewer-theme .viewer-overview-facts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.viewer-theme .viewer-overview-facts>div {display:grid;gap:6px;padding:17px;background:#102821;border:1px solid #274939;border-radius:12px}
+.viewer-theme .viewer-overview-facts span{color:#9db9a8;font-size:12px}
+.viewer-theme .viewer-overview-facts strong{color:#f3fff6;font-size:15px}
+@media(max-width:600px){
+  .viewer-theme .viewer-match-tabs{padding:0 2px}
+  .viewer-theme .viewer-match-tabs button.viewer-match-tab:not(.favorite-star):not(.btn-secondary):not(.form-secondary):not(.auth-link){gap:4px;padding:9px 3px 11px;font-size:11px;min-height:43px}
+  .viewer-theme .viewer-match-tabs .viewer-match-tab span[aria-hidden="true"]{font-size:13px}
+  .viewer-theme .viewer-overview-facts{grid-template-columns:1fr}
+}
