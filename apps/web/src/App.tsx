@@ -15,6 +15,7 @@ import MatchStatistics from './MatchStatistics'
 import EntityImage from './EntityImage'
 import type { Statistics } from './MatchStatistics'
 import './App.css'
+import './design-system.css'
 
 type Team = {
   id: number
@@ -272,11 +273,11 @@ function Header() {
       </Link>
 
       <nav className="navigation" aria-label="Main navigation">
-        <Link to="/">Matches</Link>
-        <Link to="/competitions">Competitions</Link>
-        <Link to="/teams">Teams</Link>
-        <Link to="/players">Players</Link>
-        <Link to="/favorites">Favorites</Link>
+        <Link to="/" aria-current={location.pathname === '/' ? 'page' : undefined}>Matches</Link>
+        <Link to="/competitions" aria-current={location.pathname.startsWith('/competitions') ? 'page' : undefined}>Competitions</Link>
+        <Link to="/teams" aria-current={location.pathname.startsWith('/teams') ? 'page' : undefined}>Teams</Link>
+        <Link to="/players" aria-current={location.pathname.startsWith('/players') ? 'page' : undefined}>Players</Link>
+        <Link to="/favorites" aria-current={location.pathname.startsWith('/favorites') ? 'page' : undefined}>Favorites</Link>
       </nav>
 
       <div className="header-auth" aria-label="Account navigation" data-path={location.pathname}>
