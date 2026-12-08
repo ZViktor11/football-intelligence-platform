@@ -2042,10 +2042,8 @@ function TeamDetailPage() {
 
 function App() {
   const { token, error, ready, busy, reload } = useFavorites()
-  const location = useLocation()
-  const isViewer = !location.pathname.startsWith('/admin')
   return (
-    <div className={isViewer ? 'app viewer-theme' : 'app'}>
+    <div className="app viewer-theme">
       <Header />
       {error && <div className="favorite-error" role="alert">
         <span>{error}</span>
