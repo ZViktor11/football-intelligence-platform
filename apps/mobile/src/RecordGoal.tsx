@@ -1,3 +1,4 @@
+import { colors } from './theme';
 
 import { useState } from 'react';
 import {
@@ -182,7 +183,7 @@ export function RecordGoal({
         onChangeText={handleMinuteChange}
         keyboardType="number-pad"
         placeholder="Enter minute (0-120)"
-        placeholderTextColor="#94a3b8"
+        placeholderTextColor=colors.muted
         maxLength={3}
         editable={!saving}
         selectTextOnFocus
@@ -259,7 +260,7 @@ export function RecordGoal({
         ]}
       >
         {saving ? (
-          <ActivityIndicator color="#0b1220" />
+          <ActivityIndicator color=colors.background />
         ) : (
           <Text style={styles.saveText}>Record goal</Text>
         )}
@@ -270,35 +271,35 @@ export function RecordGoal({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#172338',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 16,
     marginTop: 20,
     gap: 10,
   },
   title: {
-    color: '#f8fafc',
+    color: colors.text,
     fontSize: 20,
     fontWeight: '800',
   },
   label: {
-    color: '#cbd5e1',
+    color: colors.mutedLight,
     fontWeight: '600',
     marginTop: 8,
   },
   minuteInput: {
-    backgroundColor: '#0f172a',
-    borderColor: '#475569',
+    backgroundColor: colors.background,
+    borderColor: colors.border,
     borderWidth: 1,
     borderRadius: 8,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    color: '#f8fafc',
+    color: colors.text,
     fontSize: 18,
     fontWeight: '700',
   },
   hint: {
-    color: '#94a3b8',
+    color: colors.muted,
     fontSize: 12,
   },
   row: {
@@ -307,37 +308,37 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   option: {
-    backgroundColor: '#334155',
+    backgroundColor: colors.cardMuted,
     borderRadius: 8,
     padding: 12,
   },
   selected: {
-    backgroundColor: '#0369a1',
-    borderColor: '#38bdf8',
+    backgroundColor: colors.greenDeep,
+    borderColor: colors.accent,
     borderWidth: 1,
   },
   optionText: {
-    color: '#f8fafc',
+    color: colors.text,
     fontWeight: '600',
   },
   saveButton: {
-    backgroundColor: '#38bdf8',
+    backgroundColor: colors.accent,
     borderRadius: 8,
     padding: 14,
     alignItems: 'center',
     marginTop: 10,
   },
   saveText: {
-    color: '#0b1220',
+    color: colors.background,
     fontWeight: '800',
   },
   disabled: {
     opacity: 0.6,
   },
   error: {
-    color: '#fca5a5',
+    color: colors.error,
   },
   success: {
-    color: '#86efac',
+    color: colors.accentSoft,
   },
 });
