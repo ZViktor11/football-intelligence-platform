@@ -53,7 +53,7 @@ function Comparison({ label, home, away, suffix = '', indicator }: {
     </View>
     <View style={styles.bar} accessibilityLabel={`${label}: home ${home ?? 'unknown'}, away ${away ?? 'unknown'}`}>
       {valid && total > 0 && <>
-        <View style={{ width: `${ratio}%`, height: '100%', backgroundColor: colors.accent }} />
+        <View style={{ width: `${ratio}%` as `${number}%`, height: '100%', backgroundColor: colors.accent }} />
         <View style={{ flex: 1, height: '100%', backgroundColor: colors.silver }} />
       </>}
     </View>
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   chip: { color: colors.accentSoft, fontSize: 10, fontWeight: '700', backgroundColor: colors.greenTint, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 20 },
   inner: { padding: 13, gap: 9 },
   teams: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 10, backgroundColor: colors.surfaceAlt, borderRadius: 10, borderWidth: 1, borderColor: colors.border, marginBottom: 3 },
-  teamTitle: { color: colors.text, fontSize: 12, fontWeight: '750' },
+  teamTitle: { color: colors.text, fontSize: 12, fontWeight: '700' },
   versus: { color: colors.muted, fontSize: 10, fontWeight: '800' },
   statRow: { backgroundColor: colors.surfaceAlt, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 3, gap: 10 },
   statValues: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 5 },
@@ -176,6 +176,6 @@ const styles = StyleSheet.create({
   controlRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   controlTeam: { flex: 1, minWidth: 110, color: colors.mutedLight, fontSize: 12 },
   actionButton: { backgroundColor: colors.greenDeep, borderColor: colors.accent, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 9 },
-  actionText: { color: colors.text, fontWeight: '750', fontSize: 12 },
+  actionText: { color: colors.text, fontWeight: '700', fontSize: 12 },
   buttonWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });
