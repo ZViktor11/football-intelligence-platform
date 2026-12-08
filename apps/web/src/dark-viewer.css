@@ -322,3 +322,84 @@ body:has(.viewer-theme){background:#050e0e}
   .viewer-theme .viewer-match-tabs .viewer-match-tab span[aria-hidden="true"]{font-size:13px}
   .viewer-theme .viewer-overview-facts{grid-template-columns:1fr}
 }
+
+/* Consistent theme for administration routes, without changing authorization or form behavior. */
+.viewer-theme .admin-panel-title,
+.viewer-theme .admin-match-card,
+.viewer-theme .system-admin-grid .matches-section,
+.viewer-theme .system-admin-grid>section,
+.viewer-theme .image-upload{
+  background:#0b211d;
+  border:1px solid #26483b;
+  box-shadow:0 10px 24px #00000029;
+  border-radius:15px;
+  color:#e4f4e9;
+}
+.viewer-theme .admin-panel-title{padding:24px 28px}
+.viewer-theme .admin-panel-title h1,
+.viewer-theme .admin-match-card__score,
+.viewer-theme .admin-match-card__teams,
+.viewer-theme .system-admin-grid h2,
+.viewer-theme .system-admin-grid h3{color:#f3fff6}
+.viewer-theme .admin-panel-title p,
+.viewer-theme .admin-match-card__meta,
+.viewer-theme .system-admin-grid p{color:#a7beb0}
+.viewer-theme .admin-match-card__teams strong{color:#f4fff7}
+.viewer-theme .admin-match-card__teams span{color:#a3b5aa}
+.viewer-theme .admin-match-card__link{color:#52efa0}
+.viewer-theme .admin-match-card__link:hover{color:#c4ffe0}
+.viewer-theme .system-admin-grid form{border-top:1px solid #29483b}
+.viewer-theme .system-admin-grid label,
+.viewer-theme .main label{color:#d8e9dc}
+.viewer-theme .system-admin-grid input,
+.viewer-theme .system-admin-grid select,
+.viewer-theme .system-admin-grid textarea,
+.viewer-theme .main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.viewer-theme .main select,
+.viewer-theme .main textarea{
+  color:#f2fff7!important;
+  background:#0e2721!important;
+  border:1px solid #37604c!important;
+  box-shadow:none;
+}
+.viewer-theme .system-admin-grid input:focus-visible,
+.viewer-theme .system-admin-grid select:focus-visible,
+.viewer-theme .main input:focus-visible,
+.viewer-theme .main select:focus-visible,
+.viewer-theme .main textarea:focus-visible{outline:2px solid #0edb78;outline-offset:1px}
+.viewer-theme .system-admin-grid button:not(.favorite-star){background:#087c47;border-color:#0bb66a;color:#fff}
+.viewer-theme .system-admin-grid li button{background:#a83e3d!important;border-color:#bb4b49!important}
+.viewer-theme .system-admin-grid li{color:#d4eadb}
+.viewer-theme .main .image-upload__row{color:#d5f0df}
+.viewer-theme .main .image-upload small{color:#a7c7b2}
+.viewer-theme .main .ui-link-button{color:#fff!important;background:#087d48;border:1px solid #0c9d59}
+.viewer-theme .main .ui-link-button:hover{background:#0ba862}
+.viewer-theme .main .match-detail .score strong{color:#fff}
+.viewer-theme .main .match-detail .team strong{color:#edfff3}
+.viewer-theme .main .match-detail .team span{color:#9bb2a2}
+.viewer-theme .main .match-detail .match-meta{border-bottom-color:#2b4939}
+.viewer-theme .main .match-detail .match-meta span{color:#a5c1af}
+.viewer-theme .main .matches-section .section-heading h2{color:#f1fff5}
+.viewer-theme .main .matches-section .lineup-team h3,
+.viewer-theme .main .matches-section .lineup-team h4{color:#ccebd8}
+.viewer-theme .main :is(button,input,select,textarea):disabled{opacity:.55}
+.viewer-theme .main button:not(.favorite-star):not(.viewer-match-tab):not(.btn-secondary):not(.form-secondary):not(.auth-link){
+  background:#0b874e;border:1px solid #10af64;color:#fff
+}
+.viewer-theme .main button:not(.favorite-star):not(.viewer-match-tab):not(.btn-secondary):not(.form-secondary):not(.auth-link):hover:not(:disabled){background:#087449}
+.viewer-theme .main .btn-secondary,.viewer-theme .main button.form-secondary{background:#102e24;color:#c6f4d8;border:1px solid #356248}
+.viewer-theme .main .stat-admin-controls button.btn-secondary{background:#123a2a;color:#b1f5d0;border-color:#38684c}
+.viewer-theme .main .stat-counter{border-color:#315244;background:#102920}
+.viewer-theme .main .stat-counter>span{color:#b4d2bf}
+.viewer-theme .main .stat-counter__buttons strong{color:#fff}
+.viewer-theme .main .stat-possession-actions__active{background:#095a38!important;color:#fff}
+.viewer-theme .favorites-list li{background:#10251f;border-color:#294a39}
+.viewer-theme .favorites-list a{color:#51eaa0}
+.viewer-theme .favorites-form label{color:#dceee0}
+.viewer-theme .status-badge{color:#79e7af}
+.viewer-theme .auth-shell__footer a{color:#55ec9b}
+.viewer-theme .auth-shell__footer a:visited{color:#55ec9b}
+/* Keep destructive actions red rather than re-tinting them green. */
+.viewer-theme .main button.btn-danger,
+.viewer-theme .main button.danger,
+.viewer-theme .main button.delete-button{background:#a63237!important;border-color:#c14a4e!important}
