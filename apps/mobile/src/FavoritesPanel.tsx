@@ -86,7 +86,7 @@ export function FavoritesPanel({ state, onOpen }: { state: FavoritesState; onOpe
       })}
       {!favorites.length && <Text style={{ color: colors.mutedLight }}>No favorites yet.</Text>}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{kinds.map(k => button(k === kind ? '✓ ' + k : k, () => { setKind(k); setTargets([]); setQuery(''); }, k))}</View>
-      <TextInput value={query} onChangeText={setQuery} placeholder="Search items" placeholderTextColor=colors.muted style={{ color: colors.text, padding: 10, backgroundColor: colors.surfaceAlt, borderRadius: 8 }} />
+      <TextInput value={query} onChangeText={setQuery} placeholder="Search items" placeholderTextColor={colors.muted} style={{ color: colors.text, padding: 10, backgroundColor: colors.surfaceAlt, borderRadius: 8 }} />
       {targets.filter(t => title(t).toLowerCase().includes(query.toLowerCase())).slice(0, 15).map(t => <View key={t.id} style={{ flexDirection: 'row', alignItems: 'center' }}><Text style={{ flex: 1, color: colors.accentSoft }} accessibilityRole="link" onPress={() => onOpen(kind, t.id)}>{title(t)}</Text><FavoriteStar state={state} kind={kind} id={t.id} /></View>)}
     </>}
   </View>;
