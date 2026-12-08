@@ -1,3 +1,4 @@
+import { colors } from './src/theme';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -399,7 +400,7 @@ export function MatchDetail({
 
       {loading && !match ? (
         <View style={styles.center}>
-          <ActivityIndicator color="#38bdf8" size="large" />
+          <ActivityIndicator color=colors.accent size="large" />
         </View>
       ) : (
         <FlatList
@@ -454,7 +455,7 @@ export function MatchDetail({
                     )
                   }
                   style={{
-                    backgroundColor: '#16794a',
+                    backgroundColor: colors.greenDeep,
                     padding: 14,
                     borderRadius: 12,
                     marginBottom: 12,
@@ -462,7 +463,7 @@ export function MatchDetail({
                   }}
                 >
                   <Text style={{
-                    color: '#ffffff',
+                    color: colors.text,
                     fontWeight: '700',
                     textAlign: 'center',
                   }}>
@@ -510,7 +511,7 @@ export function MatchDetail({
                         {squad.filter(entry => entry.teamId === team.id && entry.role === role).map(entry => (
                           <View key={entry.playerId} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 36 }}>
                             <EntityImage kind="player" id={entry.playerId} name={entry.player ? entry.player.firstName + ' ' + entry.player.lastName : 'Player'} size={28} />
-                            <Text style={{ flex: 1, color: '#f8fafc' }}>{playerLink(entry.playerId, entry.player ? `${entry.player.firstName} ${entry.player.lastName}` : `Player ${entry.playerId}`)}</Text>
+                            <Text style={{ flex: 1, color: colors.text }}>{playerLink(entry.playerId, entry.player ? `${entry.player.firstName} ${entry.player.lastName}` : `Player ${entry.playerId}`)}</Text>
                             {favorites && <FavoriteStar state={favorites} kind="player" id={entry.playerId} />}
                           </View>
                         ))}
@@ -631,7 +632,7 @@ export function MatchDetail({
                       opacity: deletingEventId !== null ? 0.5 : 1,
                     }}
                   >
-                    <Text style={{ color: '#dc2626', fontWeight: '700' }}>
+                    <Text style={{ color: colors.danger, fontWeight: '700' }}>
                       {deletingEventId === item.id ? 'Deleting...' : 'Delete'}
                     </Text>
                   </Pressable>
@@ -733,7 +734,7 @@ export default function App() {
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color="#38bdf8" />
+          <ActivityIndicator size="large" color=colors.accent />
           <Text style={styles.helper}>Loading matches...</Text>
         </View>
       ) : (
@@ -753,7 +754,7 @@ export default function App() {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={() => void loadMatches(true)}
-              tintColor="#38bdf8"
+              tintColor=colors.accent
             />
           }
           ListEmptyComponent={
@@ -785,18 +786,18 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  detailLink: { color: '#7dd3fc', textDecorationLine: 'underline' },
+  detailLink: { color: colors.accentSoft, textDecorationLine: 'underline' },
   accountRow: {
     gap: 8,
     marginTop: 12,
   },
   accountText: {
-    color: '#cbd5e1',
+    color: colors.mutedLight,
     fontSize: 13,
   },
   accountButton: {
-    backgroundColor: '#1e293b',
-    borderColor: '#334155',
+    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.cardMuted,
     borderWidth: 1,
     borderRadius: 8,
     paddingHorizontal: 14,
@@ -805,47 +806,47 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   accountButtonText: {
-    color: '#38bdf8',
+    color: colors.accent,
     fontWeight: '700',
   },
   backButton: {
-    color: '#38bdf8',
+    color: colors.accent,
     fontSize: 15,
     marginBottom: 16,
   },
   detailTeams: {
-    color: '#f8fafc',
+    color: colors.text,
     fontSize: 18,
     textAlign: 'center',
     marginTop: 20,
   },
   detailScore: {
-    color: '#ffffff',
+    color: colors.text,
     fontSize: 42,
     fontWeight: '800',
     textAlign: 'center',
     marginVertical: 18,
   },
   sectionTitle: {
-    color: '#f8fafc',
+    color: colors.text,
     fontSize: 20,
     fontWeight: '700',
     marginBottom: 16,
   },
   eventRow: {
     flexDirection: 'row',
-    backgroundColor: '#17243a',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 16,
     marginBottom: 8,
   },
   eventMinute: {
-    color: '#38bdf8',
+    color: colors.accent,
     fontWeight: '700',
     width: 48,
   },
   eventText: {
-    color: '#f8fafc',
+    color: colors.text,
     flex: 1,
   },
   eventContent: {
@@ -862,46 +863,46 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   goalIndicator: {
-    backgroundColor: '#4ade80',
+    backgroundColor: colors.accentSoft,
   },
   yellowIndicator: {
-    backgroundColor: '#facc15',
+    backgroundColor: colors.warning,
   },
   redIndicator: {
-    backgroundColor: '#f87171',
+    backgroundColor: colors.error,
   },
   substitutionIndicator: {
-    backgroundColor: '#38bdf8',
+    backgroundColor: colors.accent,
   },
   eventTeam: {
-    color: '#94a3b8',
+    color: colors.muted,
     fontSize: 12,
     marginTop: 6,
   },
   container: {
     flex: 1,
-    backgroundColor: '#0b1220',
+    backgroundColor: colors.background,
   },
   header: {
     paddingTop: 48,
     paddingHorizontal: 24,
     paddingBottom: 24,
-    backgroundColor: '#111c30',
+    backgroundColor: colors.header,
   },
   eyebrow: {
-    color: '#38bdf8',
+    color: colors.accent,
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 2,
   },
   title: {
-    color: '#ffffff',
+    color: colors.text,
     fontSize: 34,
     fontWeight: '800',
     marginTop: 8,
   },
   subtitle: {
-    color: '#94a3b8',
+    color: colors.muted,
     marginTop: 4,
   },
   list: {
@@ -909,12 +910,12 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   card: {
-    backgroundColor: '#17243a',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 18,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#263650',
+    borderColor: colors.border,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -923,17 +924,17 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   competition: {
-    color: '#94a3b8',
+    color: colors.muted,
     fontSize: 12,
     flexShrink: 1,
   },
   status: {
-    color: '#cbd5e1',
+    color: colors.mutedLight,
     fontSize: 11,
     fontWeight: '800',
   },
   liveStatus: {
-    color: '#4ade80',
+    color: colors.accentSoft,
   },
   scoreRow: {
     flexDirection: 'row',
@@ -944,7 +945,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   teamName: {
-    color: '#f8fafc',
+    color: colors.text,
     fontSize: 17,
     fontWeight: '600',
   },
@@ -954,12 +955,12 @@ const styles = StyleSheet.create({
     paddingLeft: 16,
   },
   score: {
-    color: '#ffffff',
+    color: colors.text,
     fontSize: 20,
     fontWeight: '800',
   },
   date: {
-    color: '#64748b',
+    color: colors.muted,
     fontSize: 12,
     marginTop: 18,
   },
@@ -969,21 +970,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   helper: {
-    color: '#94a3b8',
+    color: colors.muted,
     textAlign: 'center',
     marginTop: 16,
   },
   errorBox: {
-    backgroundColor: '#452029',
+    backgroundColor: colors.errorSurface,
     borderRadius: 10,
     padding: 14,
     marginBottom: 16,
   },
   errorText: {
-    color: '#fecaca',
+    color: colors.error,
   },
   retryButton: {
-    backgroundColor: '#38bdf8',
+    backgroundColor: colors.accent,
     borderRadius: 8,
     paddingVertical: 10,
     paddingHorizontal: 16,
@@ -991,7 +992,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   retryButtonText: {
-    color: '#0b1220',
+    color: colors.background,
     fontWeight: '700',
   },
 });
