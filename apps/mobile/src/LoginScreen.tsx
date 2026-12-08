@@ -1,3 +1,4 @@
+import { colors } from './theme';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -80,7 +81,7 @@ export function LoginScreen({
             value={email}
             onChangeText={setEmail}
             placeholder="admin@example.com"
-            placeholderTextColor="#64748b"
+            placeholderTextColor=colors.muted
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
@@ -93,7 +94,7 @@ export function LoginScreen({
             value={password}
             onChangeText={setPassword}
             placeholder="Password"
-            placeholderTextColor="#64748b"
+            placeholderTextColor=colors.muted
             secureTextEntry
             editable={!loading}
           />
@@ -112,7 +113,7 @@ export function LoginScreen({
             accessibilityRole="button"
           >
             {loading ? (
-              <ActivityIndicator color="#0b1220" />
+              <ActivityIndicator color=colors.background />
             ) : (
               <Text style={styles.loginButtonText}>
                 {register ? 'Register' : 'Sign in'}
@@ -143,7 +144,7 @@ export function LoginScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0b1220',
+    backgroundColor: colors.background,
   },
   content: {
     flex: 1,
@@ -154,39 +155,39 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   eyebrow: {
-    color: '#38bdf8',
+    color: colors.accent,
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 2,
   },
   title: {
-    color: '#f8fafc',
+    color: colors.text,
     fontSize: 30,
     fontWeight: '800',
     marginTop: 8,
   },
   subtitle: {
-    color: '#94a3b8',
+    color: colors.muted,
     marginBottom: 18,
   },
   label: {
-    color: '#cbd5e1',
+    color: colors.mutedLight,
     fontWeight: '600',
   },
   input: {
-    backgroundColor: '#1e293b',
+    backgroundColor: colors.surfaceAlt,
     borderRadius: 10,
     padding: 14,
-    color: '#f8fafc',
+    color: colors.text,
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: colors.cardMuted,
   },
   error: {
-    color: '#fca5a5',
+    color: colors.error,
     marginTop: 6,
   },
   loginButton: {
-    backgroundColor: '#38bdf8',
+    backgroundColor: colors.accent,
     padding: 15,
     borderRadius: 10,
     alignItems: 'center',
@@ -196,7 +197,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   loginButtonText: {
-    color: '#0b1220',
+    color: colors.background,
     fontWeight: '800',
     fontSize: 16,
   },
@@ -205,6 +206,6 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   cancelText: {
-    color: '#94a3b8',
+    color: colors.muted,
   },
 });
