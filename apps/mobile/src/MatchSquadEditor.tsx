@@ -1,3 +1,4 @@
+import { colors } from './theme';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -272,7 +273,7 @@ export default function MatchSquadEditor({
 const styles = StyleSheet.create({
   container: {
     padding: 16,
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.text,
     borderRadius: 12,
     marginVertical: 12,
   },
@@ -282,7 +283,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   help: {
-    color: '#555555',
+    color: colors.muted,
     marginBottom: 12,
   },
   teamRow: {
@@ -293,17 +294,17 @@ const styles = StyleSheet.create({
   teamButton: {
     flex: 1,
     padding: 12,
-    backgroundColor: '#eeeeee',
+    backgroundColor: colors.text,
     borderRadius: 8,
     alignItems: 'center',
   },
   selectedTeam: {
-    backgroundColor: '#a7d8ff',
+    backgroundColor: colors.accentSoft,
   },
   playerRow: {
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#dddddd',
+    borderBottomColor: colors.mutedLight,
   },
   playerName: {
     fontSize: 16,
@@ -316,9 +317,9 @@ const styles = StyleSheet.create({
   roleButton: {
     padding: 10,
     borderRadius: 8,
-    backgroundColor: '#eeeeee',
+    backgroundColor: colors.text,
   },
   selectedRole: {
-    backgroundColor: '#8dd8a0',
+    backgroundColor: colors.accentSoft,
   },
 });
