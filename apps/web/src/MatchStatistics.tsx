@@ -37,10 +37,11 @@ type ComparisonProps = {
   homeValue: number | null
   awayValue: number | null
   suffix?: string
+  indicator?: 'goal' | 'yellow' | 'red'
   homeName: string
   awayName: string
 }
-export function StatisticComparison({ title, homeValue, awayValue, suffix = '', homeName, awayName }: ComparisonProps) {
+export function StatisticComparison({ title, homeValue, awayValue, suffix = '', indicator, homeName, awayName }: ComparisonProps) {
   const valid = homeValue !== null && awayValue !== null
   const home = Math.max(0, homeValue ?? 0)
   const away = Math.max(0, awayValue ?? 0)
@@ -52,7 +53,7 @@ export function StatisticComparison({ title, homeValue, awayValue, suffix = '', 
   return <div className="stat-comparison" aria-label={`${title}: ${homeName} ${homeValue ?? 'unknown'}${suffix}; ${awayName} ${awayValue ?? 'unknown'}${suffix}`}>
     <div className="stat-comparison__values">
       <span className="stat-comparison__number" title={homeName}>{homeValue === null ? '—' : `${homeValue}${suffix}`}</span>
-      <span className="stat-comparison__title">{title}</span>
+      <span className="stat-comparison__title">{indicator && <span className={`stat-comparison__indicator stat-comparison__indicator--${indicator}`} aria-hidden="true" />}{title}</span>
       <span className="stat-comparison__number stat-comparison__number--away" title={awayName}>{awayValue === null ? '—' : `${awayValue}${suffix}`}</span>
     </div>
     <div className="stat-comparison__track" aria-hidden="true">
@@ -130,15 +131,15 @@ export default function MatchStatistics({ match, events, token, onChanged, onSes
         <span>VS</span>
         <strong>{match.awayTeam.name}</strong>
       </div>
-      <StatisticComparison title="Goals" homeValue={match.homeScore} awayValue={match.awayScore}
+      <StatisticComparison title="Goals" indicator="goal" homeValue={match.homeScore} awayValue={match.awayScore}
         homeName={match.homeTeam.name} awayName={match.awayTeam.name} />
       {stats?.possessionEnabled && <StatisticComparison title="Possession" homeValue={stats.homePossessionPercent}
         awayValue={stats.awayPossessionPercent} suffix="%" homeName={match.homeTeam.name} awayName={match.awayTeam.name} />}
       {stats?.shotsOnTargetEnabled && <StatisticComparison title="Shots on target" homeValue={stats.homeShotsOnTarget}
         awayValue={stats.awayShotsOnTarget} homeName={match.homeTeam.name} awayName={match.awayTeam.name} />}
-      {cards && <StatisticComparison title="Yellow cards" homeValue={cards.home.yellow} awayValue={cards.away.yellow}
+      {cards && <StatisticComparison title="Yellow cards" indicator="yellow" homeValue={cards.home.yellow} awayValue={cards.away.yellow}
         homeName={match.homeTeam.name} awayName={match.awayTeam.name} />}
-      {cards && <StatisticComparison title="Red cards" homeValue={cards.home.red} awayValue={cards.away.red}
+      {cards && <StatisticComparison title="Red cards" indicator="red" homeValue={cards.home.red} awayValue={cards.away.red}
         homeName={match.homeTeam.name} awayName={match.awayTeam.name} />}
     </div>
 
