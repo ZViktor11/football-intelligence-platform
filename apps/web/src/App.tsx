@@ -744,7 +744,7 @@ function MatchDetailPage() {
 
       {!loading && !error && match && (
         <>
-          <MatchStatistics match={match} />
+          <MatchStatistics match={match} events={events} />
           <section className="matches-section match-detail">
             <div className="match-meta">
               <div>
