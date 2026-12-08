@@ -12,6 +12,7 @@ import FavoritesPage from './FavoritesPage'
 import FavoriteStar from './FavoriteStar'
 import { useFavorites } from './favorites-context'
 import MatchStatistics from './MatchStatistics'
+import EntityImage from './EntityImage'
 import type { Statistics } from './MatchStatistics'
 import './App.css'
 
@@ -328,6 +329,7 @@ function MatchCards({ matches }: { matches: Match[] }) {
 
             <div className="match-content">
               <div className="team team-home">
+                <EntityImage kind="team" id={match.homeTeam.id} name={match.homeTeam.name} size="md" />
                 <strong>{match.homeTeam.name}</strong>
 
                 {match.homeTeam.city && (
@@ -346,6 +348,7 @@ function MatchCards({ matches }: { matches: Match[] }) {
               </div>
 
               <div className="team team-away">
+                <EntityImage kind="team" id={match.awayTeam.id} name={match.awayTeam.name} size="md" />
                 <strong>{match.awayTeam.name}</strong>
 
                 {match.awayTeam.city && (
@@ -758,6 +761,7 @@ function MatchDetailPage() {
 
             <div className="match-content">
               <div className="team team-home">
+                <EntityImage kind="team" id={match.homeTeam.id} name={match.homeTeam.name} size="md" />
                 <strong><Link className="detail-link" to={`/teams/${match.homeTeam.id}?fromMatch=${id}`}>{match.homeTeam.name}</Link></strong>
 
                 {match.homeTeam.city && (
@@ -785,6 +789,7 @@ function MatchDetailPage() {
               </div>
 
               <div className="team team-away">
+                <EntityImage kind="team" id={match.awayTeam.id} name={match.awayTeam.name} size="md" />
                 <strong><Link className="detail-link" to={`/teams/${match.awayTeam.id}?fromMatch=${id}`}>{match.awayTeam.name}</Link></strong>
 
                 {match.awayTeam.city && (
@@ -879,6 +884,7 @@ function MatchDetailPage() {
                         className="lineup-player"
                         key={entry.id}
                       >
+                        <EntityImage kind="player" id={entry.playerId} name={entry.player.firstName + ' ' + entry.player.lastName} />
                         <strong>
                           <Link className="detail-link" to={`/players/${entry.playerId}?fromMatch=${id}`}>{entry.player.firstName} {entry.player.lastName}</Link>
                         </strong>
@@ -905,6 +911,7 @@ function MatchDetailPage() {
                         className="lineup-player"
                         key={entry.id}
                       >
+                        <EntityImage kind="player" id={entry.playerId} name={entry.player.firstName + ' ' + entry.player.lastName} />
                         <strong>
                           <Link className="detail-link" to={`/players/${entry.playerId}?fromMatch=${id}`}>{entry.player.firstName} {entry.player.lastName}</Link>
                         </strong>
@@ -935,6 +942,7 @@ function MatchDetailPage() {
                         className="lineup-player"
                         key={entry.id}
                       >
+                        <EntityImage kind="player" id={entry.playerId} name={entry.player.firstName + ' ' + entry.player.lastName} />
                         <strong>
                           <Link className="detail-link" to={`/players/${entry.playerId}?fromMatch=${id}`}>{entry.player.firstName} {entry.player.lastName}</Link>
                         </strong>
@@ -961,6 +969,7 @@ function MatchDetailPage() {
                         className="lineup-player"
                         key={entry.id}
                       >
+                        <EntityImage kind="player" id={entry.playerId} name={entry.player.firstName + ' ' + entry.player.lastName} />
                         <strong>
                           <Link className="detail-link" to={`/players/${entry.playerId}?fromMatch=${id}`}>{entry.player.firstName} {entry.player.lastName}</Link>
                         </strong>
@@ -1055,7 +1064,7 @@ function CompetitionStandings({ competition }: { competition: CompetitionWithSea
                   {standings.map((entry) => (
                     <tr key={entry.teamId}>
                       <td>{entry.position}</td>
-                      <td><Link to={`/teams/${entry.teamId}`}><strong>{entry.teamName}</strong></Link></td>
+                      <td><EntityImage kind="team" id={entry.teamId} name={entry.teamName} />{' '}<Link to={`/teams/${entry.teamId}`}><strong>{entry.teamName}</strong></Link></td>
                       <td>{entry.played}</td><td>{entry.won}</td>
                       <td>{entry.drawn}</td><td>{entry.lost}</td>
                       <td>{entry.goalsFor}</td><td>{entry.goalsAgainst}</td>
@@ -1211,6 +1220,7 @@ function TeamsPage() {
                     {team.season.competition.name}
                   </p>
 
+                  <EntityImage kind="team" id={team.id} name={team.name} size="md" />
                   <h3>{team.name}</h3>
 
                   <p>
@@ -1322,6 +1332,7 @@ function PlayersPage() {
                     {player.position ?? 'Unknown position'}
                   </p>
 
+                  <EntityImage kind="player" id={player.id} name={player.firstName + ' ' + player.lastName} size="md" />
                   <h3>
                     {player.firstName} {player.lastName}
                   </h3>
@@ -1430,6 +1441,7 @@ function PlayerDetailPage() {
         </p>
 
         <div className="favorite-title">
+          <EntityImage kind="player" id={player.id} name={player.firstName + ' ' + player.lastName} size="lg" />
           <h1>{player.firstName} {player.lastName}</h1>
           <FavoriteStar kind="player" id={player.id} name={player.firstName + ' ' + player.lastName} />
         </div>
@@ -1770,6 +1782,7 @@ function TeamDetailPage() {
         </p>
 
         <div className="favorite-title">
+          <EntityImage kind="team" id={team.id} name={team.name} size="lg" />
           <h1>{team.name}</h1>
           <FavoriteStar kind="team" id={team.id} name={team.name} />
         </div>
@@ -1879,6 +1892,7 @@ function TeamDetailPage() {
                 key={player.id}
                 to={`/players/${player.id}`}
               >
+                <EntityImage kind="player" id={player.id} name={player.firstName + ' ' + player.lastName} />
                 <strong>
                   {player.firstName} {player.lastName}
                 </strong>
