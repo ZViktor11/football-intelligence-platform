@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { API_URL } from './config'
+import EntityImage from './EntityImage'
+import ImageUploadControl from './ImageUploadControl'
 import './SystemAdminPage.css'
 
 type Membership = { id: number; teamId: number; seasonId: number; startAt: string | null; endAt: string | null; team: { name: string } }
@@ -26,6 +28,7 @@ export default function PlayerManagementPage() {
   const [closingId, setClosingId] = useState<number | null>(null)
   const [closingDate, setClosingDate] = useState('')
   const [editing, setEditing] = useState(false)
+  const [imageTeamId, setImageTeamId] = useState('')
 
   const api = useCallback(async (path: string, method = 'GET', body?: object): Promise<unknown> => {
     const token = localStorage.getItem('accessToken')
@@ -101,10 +104,22 @@ export default function PlayerManagementPage() {
         <h2>Player directory</h2>
         {context.players.length === 0 && <p>No registered players yet.</p>}
         <ul>{context.players.map(p => <li key={p.id}>
+          <EntityImage kind="player" id={p.id} name={p.firstName + ' ' + p.lastName} />{' '}
           <strong>{p.firstName} {p.lastName}</strong> {p.position ?? ''} <button type="button" onClick={() => editProfile(p)}>Edit</button>
         </li>)}</ul>
+        {selected && <ImageUploadControl key={'player-'+selected.id} kind="player" id={selected.id}
+          name={selected.firstName + ' ' + selected.lastName} onChanged={() => void reload()} />}
       </section>
       <section className="matches-section">
+        <h2>Team badge upload</h2>
+        <label htmlFor="pm-image-team">Choose team</label>
+        <select id="pm-image-team" value={imageTeamId} onChange={e => setImageTeamId(e.target.value)}>
+          <option value="">Select a team</option>
+          {context.teams.map(t => <option value={t.id} key={t.id}>{t.name} – {t.season.name}</option>)}
+        </select>
+        {imageTeamId && context.teams.find(t => String(t.id) === imageTeamId) && <ImageUploadControl
+          key={'team-'+imageTeamId} kind="team" id={Number(imageTeamId)}
+          name={context.teams.find(t => String(t.id) === imageTeamId)!.name} />}
         <h2>Assign player to a season's team</h2>
         <form onSubmit={e => {
           e.preventDefault()
