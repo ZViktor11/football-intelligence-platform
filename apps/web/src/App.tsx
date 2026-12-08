@@ -1002,7 +1002,7 @@ function MatchDetailPage() {
             )}
           </section>}
           </div>
-          <ViewerMatchSidebar match={match} />
+          <ViewerMatchSidebar key={match.season.id} match={match} />
         </div>
       )}
     </main>
