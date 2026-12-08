@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { favoriteKinds as kinds, favoriteTitle as title, useFavorites } from './favorites-context'
 import type { FavoriteKind as Kind, FavoriteTarget as Target } from './favorites-context'
 
@@ -8,7 +8,6 @@ import { API_URL as API } from './config'
 export default function FavoritesPage() {
   const { token, favorites, ready, busy: updating, signIn, signOut, change } = useFavorites()
   const location = useLocation()
-  const navigate = useNavigate()
   const register = location.pathname === '/register'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
