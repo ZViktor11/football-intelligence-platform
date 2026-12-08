@@ -61,7 +61,7 @@ function CompetitionSeason({ season }: { season: Season }) {
   return <>
     <View style={styles.card}>
       <Text style={styles.heading}>{season.name} · Standings</Text>
-      {error ? <Text style={styles.muted}>{error}</Text> : standings === null ? <ActivityIndicator color=colors.accent /> :
+      {error ? <Text style={styles.muted}>{error}</Text> : standings === null ? <ActivityIndicator color={colors.accent} /> :
         standings.length === 0 ? <Text style={styles.muted}>No standings available.</Text> :
           standings.map(row => <View key={row.teamId} style={styles.row}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -105,7 +105,7 @@ export function PublicDetail({ kind, id, onBack }: { kind: DetailKind | null; id
       <Text style={styles.link} accessibilityRole="button" onPress={onBack}>← Back</Text>
       {!valid ? <Text style={styles.muted}>Invalid detail page.</Text> : error ?
         <View style={styles.card}><Text style={styles.muted}>{error}</Text><Text style={styles.link} accessibilityRole="button" onPress={() => { setError(''); setRetry(n => n + 1); }}>Retry</Text></View> :
-        !data ? <ActivityIndicator color=colors.accent size="large" /> : <>
+        !data ? <ActivityIndicator color={colors.accent} size="large" /> : <>
           <View style={styles.card}>
             <Text style={styles.muted}>{kind?.toUpperCase()}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
