@@ -91,7 +91,7 @@ export default function ImageUploadControl({ kind, id, name, onChanged }: Props)
         <div><small>PNG, JPG or WebP · automatically resized · max 512 KB stored</small></div>
       </div>
     </div>
-    <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy}
+    <input key={version} type="file" accept="image/png,image/jpeg,image/webp" disabled={busy}
       aria-label={`Choose image for ${name}`} onChange={event => {
         setFile(event.target.files?.[0] ?? null); setError(''); setMessage('')
       }} />
