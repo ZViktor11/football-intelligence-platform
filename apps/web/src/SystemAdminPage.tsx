@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { API_URL } from './config'
+import ImageUploadControl from './ImageUploadControl'
 import './SystemAdminPage.css'
 
 type User = { id: number; email: string; firstName: string | null; lastName: string | null }
@@ -32,6 +33,7 @@ export default function SystemAdminPage() {
   const [teamName, setTeamName] = useState('')
   const [teamCity, setTeamCity] = useState('')
   const [teamSeasonId, setTeamSeasonId] = useState('')
+  const [badgeTeamId, setBadgeTeamId] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -229,6 +231,15 @@ export default function SystemAdminPage() {
           </select>
           <button disabled={busy}>Create team</button>
         </form>
+        <h3>Team badge</h3>
+        <label htmlFor="admin-badge-team">Team to customize</label>
+        <select id="admin-badge-team" value={badgeTeamId} onChange={e => setBadgeTeamId(e.target.value)}>
+          <option value="">Select team</option>
+          {teams.map(t => <option value={t.id} key={t.id}>{t.name}</option>)}
+        </select>
+        {badgeTeamId && teams.find(t => String(t.id) === badgeTeamId) && <ImageUploadControl
+          key={'badge-'+badgeTeamId} kind="team" id={Number(badgeTeamId)}
+          name={teams.find(t => String(t.id) === badgeTeamId)!.name} />}
         <p>Registered teams: {teams.length}; seasons: {seasons.length}; competitions: {competitions.length}.</p>
       </section>
     </div>}
