@@ -17,9 +17,11 @@ async function bootstrap() {
   app.enableCors({
     origin: (process.env.CORS_ORIGINS ?? 'http://localhost:5173').split(',').map(origin => origin.trim()),
   });
-  // Base64 image uploads can exceed Express' default 100 KiB JSON limit.
-  // Limit the larger request allowance to media routes only.
-  app.use('/media', json({ limit: '1mb' }));
+  // Register JSON parsing globally before Nest initializes its routes.
+  // A route-scoped Express json() parser could prevent Nest's default parser
+  // from being registered, leaving /auth/login without a parsed request body.
+  // The larger limit also accommodates Base64 image uploads.
+  app.use(json({ limit: '1mb' }));
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
