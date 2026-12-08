@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
+import { json } from 'express';
 
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 
@@ -16,6 +17,9 @@ async function bootstrap() {
   app.enableCors({
     origin: (process.env.CORS_ORIGINS ?? 'http://localhost:5173').split(',').map(origin => origin.trim()),
   });
+  // Base64 image uploads can exceed Express' default 100 KiB JSON limit.
+  // Limit the larger request allowance to media routes only.
+  app.use('/media', json({ limit: '1mb' }));
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
