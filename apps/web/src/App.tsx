@@ -16,6 +16,7 @@ import EntityImage from './EntityImage'
 import type { Statistics } from './MatchStatistics'
 import './App.css'
 import './design-system.css'
+import './sport-layout.css'
 
 type Team = {
   id: number
@@ -1025,7 +1026,7 @@ function CompetitionStandings({ competition }: { competition: CompetitionWithSea
   }, [selectedSeasonId])
 
   return (
-    <section className="matches-section">
+    <section className="matches-section competition-panel">
       <div className="section-heading">
         <div>
           <p className="eyebrow">Competition</p>
@@ -1038,18 +1039,19 @@ function CompetitionStandings({ competition }: { competition: CompetitionWithSea
       </div>
       {competition.seasons.length > 0 ? (
         <>
-          <label htmlFor={`season-${competition.id}`}>Season</label>
-          <select
-            id={`season-${competition.id}`}
-            value={selectedSeasonId ?? ''}
-            onChange={(event) => setSelectedSeasonId(Number(event.target.value))}
-          >
-            {competition.seasons.map((season) => (
-              <option key={season.id} value={season.id}>{season.name}</option>
-            ))}
-          </select>
-          <div className="section-heading">
-            <div><p className="eyebrow">Season table</p><h2>Standings</h2></div>
+          <div className="standings-toolbar">
+            <div>
+              <p className="eyebrow">Season table</p>
+              <h2>League standings</h2>
+              <p className="standings-toolbar__description">Follow teams and results across the selected season.</p>
+            </div>
+            <div className="standings-toolbar__select">
+              <label htmlFor={`season-${competition.id}`}>Season</label>
+              <select id={`season-${competition.id}`} value={selectedSeasonId ?? ''}
+                onChange={(event) => setSelectedSeasonId(Number(event.target.value))}>
+                {competition.seasons.map((season) => <option key={season.id} value={season.id}>{season.name}</option>)}
+              </select>
+            </div>
           </div>
           {loading ? (
             <div className="empty-state"><h3>Loading standings...</h3></div>
@@ -1057,20 +1059,31 @@ function CompetitionStandings({ competition }: { competition: CompetitionWithSea
             <div className="empty-state"><h3>Could not load standings</h3><p>{error}</p></div>
           ) : (
             <div className="standings-wrapper">
-              <table className="standings-table">
+              <table className="standings-table" aria-label={`League standings for ${competition.name}`}>
                 <thead><tr>
-                  <th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th>
-                  <th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th>
+                  <th scope="col" title="Position">#</th><th scope="col">Team</th>
+                  <th scope="col" title="Played">P</th><th scope="col" title="Won">W</th>
+                  <th scope="col" title="Drawn">D</th><th scope="col" title="Lost">L</th>
+                  <th scope="col" title="Goals for">GF</th><th scope="col" title="Goals against">GA</th>
+                  <th scope="col" title="Goal difference">GD</th><th scope="col" title="Points">PTS</th>
                 </tr></thead>
                 <tbody>
                   {standings.map((entry) => (
                     <tr key={entry.teamId}>
-                      <td>{entry.position}</td>
-                      <td><EntityImage kind="team" id={entry.teamId} name={entry.teamName} />{' '}<Link to={`/teams/${entry.teamId}`}><strong>{entry.teamName}</strong></Link></td>
-                      <td>{entry.played}</td><td>{entry.won}</td>
+                      <td><span className="standings-rank">{entry.position}</span></td>
+                      <th scope="row" className="standings-team">
+                        <Link className="standings-team__link" to={`/teams/${entry.teamId}`}>
+                          <EntityImage kind="team" id={entry.teamId} name={entry.teamName} />
+                          <span>{entry.teamName}</span>
+                        </Link>
+                      </th>
+                      <td>{entry.played}</td><td className="standings-wins">{entry.won}</td>
                       <td>{entry.drawn}</td><td>{entry.lost}</td>
                       <td>{entry.goalsFor}</td><td>{entry.goalsAgainst}</td>
-                      <td>{entry.goalDifference}</td><td><strong>{entry.points}</strong></td>
+                      <td className={entry.goalDifference > 0 ? 'standings-positive' : entry.goalDifference < 0 ? 'standings-negative' : ''}>
+                        {entry.goalDifference > 0 ? '+' : ''}{entry.goalDifference}
+                      </td>
+                      <td><span className="standings-points">{entry.points}</span></td>
                     </tr>
                   ))}
                 </tbody>
