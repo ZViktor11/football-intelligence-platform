@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { API_URL } from './config'
 import './EntityImage.css'
 
@@ -12,16 +12,17 @@ type Props = {
 }
 
 export default function EntityImage({ kind, id, name, size = 'sm', version = 0 }: Props) {
-  const [failed, setFailed] = useState(false)
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null)
   const path = kind === 'team' ? 'teams' : 'players'
-  useEffect(() => setFailed(false), [kind, id, version])
+  const imageUrl = `${API_URL}/media/${path}/${id}?v=${version}`
+  const failed = brokenUrl === imageUrl
   const initials = name.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase()
   return <span className={`entity-image entity-image--${size} entity-image--${kind}`} title={name}>
     {failed || !id
       ? <span className="entity-image__fallback" aria-hidden="true">{initials || '?'}</span>
       : <img alt={kind === 'team' ? `${name} club badge` : `${name} portrait`}
-          src={`${API_URL}/media/${path}/${id}?v=${version}`}
+          src={imageUrl}
           loading="lazy"
-          onError={() => setFailed(true)} />}
+          onError={() => setBrokenUrl(imageUrl)} />}
   </span>
 }
