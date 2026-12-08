@@ -1,4 +1,4 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { ExecutionContext, INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
@@ -23,7 +23,10 @@ describe('JSON body parsing at HTTP boundary (login and media)', () => {
       ],
     })
       .overrideGuard(AuthGuard)
-      .useValue({ canActivate: () => true })
+      .useValue({ canActivate: (context: ExecutionContext) => {
+        context.switchToHttp().getRequest().user = { sub: 1 };
+        return true;
+      } })
       .overrideGuard(RolesGuard)
       .useValue({ canActivate: () => true })
       .compile();
@@ -83,7 +86,7 @@ describe('JSON body parsing at HTTP boundary (login and media)', () => {
       .expect(201);
 
     expect(save).toHaveBeenCalledWith(
-      'team', 1, expect.anything(), expect.objectContaining(payload),
+      'team', 1, 1, expect.objectContaining(payload),
     );
   });
 });
