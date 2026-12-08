@@ -400,7 +400,7 @@ export function MatchDetail({
 
       {loading && !match ? (
         <View style={styles.center}>
-          <ActivityIndicator color=colors.accent size="large" />
+          <ActivityIndicator color={colors.accent} size="large" />
         </View>
       ) : (
         <FlatList
@@ -734,7 +734,7 @@ export default function App() {
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color=colors.accent />
+          <ActivityIndicator size="large" color={colors.accent} />
           <Text style={styles.helper}>Loading matches...</Text>
         </View>
       ) : (
@@ -754,7 +754,7 @@ export default function App() {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={() => void loadMatches(true)}
-              tintColor=colors.accent
+              tintColor={colors.accent}
             />
           }
           ListEmptyComponent={
