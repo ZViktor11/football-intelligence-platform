@@ -543,7 +543,7 @@ function MatchDetailPage() {
   const [match, setMatch] = useState<Match | null>(null)
   const [events, setEvents] = useState<MatchEvent[]>([])
   const [squad, setSquad] = useState<MatchSquadPlayer[]>([])
-  const [activeTab, setActiveTab] = useState<'statistics' | 'events' | 'lineups'>('statistics')
+  const [activeTab, setActiveTab] = useState<'overview' | 'statistics' | 'events' | 'lineups'>('statistics')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -805,15 +805,26 @@ function MatchDetailPage() {
           </section>
 
           <nav className="viewer-match-tabs" aria-label="Match sections">
-            {(['statistics', 'events', 'lineups'] as const).map(tab => (
+            {(['overview', 'statistics', 'events', 'lineups'] as const).map(tab => (
               <button key={tab} type="button" className={activeTab === tab ? 'viewer-match-tab viewer-match-tab--active' : 'viewer-match-tab'}
                 aria-current={activeTab === tab ? 'page' : undefined}
                 onClick={() => setActiveTab(tab)}>
-                <span aria-hidden="true">{tab === 'statistics' ? '▥' : tab === 'events' ? '◷' : '♙'}</span>
-                {tab === 'statistics' ? 'Statistics' : tab === 'events' ? 'Events' : 'Line-ups'}
+                <span aria-hidden="true">{tab === 'overview' ? '◉' : tab === 'statistics' ? '▥' : tab === 'events' ? '◷' : '♙'}</span>
+                {tab === 'overview' ? 'Overview' : tab === 'statistics' ? 'Statistics' : tab === 'events' ? 'Events' : 'Line-ups'}
               </button>
             ))}
           </nav>
+          {activeTab === 'overview' && <section className="matches-section viewer-overview-panel">
+            <div className="section-heading">
+              <div><p className="eyebrow">Match centre</p><h2>Overview</h2></div>
+            </div>
+            <div className="viewer-overview-facts">
+              <div><span>Competition</span><strong>{match.season.competition.name}</strong></div>
+              <div><span>Season</span><strong>{match.season.name}</strong></div>
+              <div><span>Match status</span><strong>{match.status.replace('_', ' ')}</strong></div>
+              <div><span>Recorded events</span><strong>{events.length}</strong></div>
+            </div>
+          </section>}
           {activeTab === 'statistics' && <MatchStatistics match={match} events={events} />}
           {activeTab === 'events' && <section className="matches-section timeline-section">
             <div className="section-heading">
