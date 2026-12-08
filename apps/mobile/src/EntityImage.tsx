@@ -1,3 +1,4 @@
+import { colors } from './theme';
 import { useState } from 'react';
 import { Image, Text, View } from 'react-native';
 import { API_URL } from './config';
@@ -10,12 +11,12 @@ export function EntityImage({ kind, id, name, size = 34 }: {
   const borderRadius = kind === 'player' ? size / 2 : Math.max(8, size * 0.2);
   const frame = {
     width: size, height: size, borderRadius,
-    backgroundColor: '#e7f6ed', alignItems: 'center' as const,
+    backgroundColor: colors.greenTint, alignItems: 'center' as const,
     justifyContent: 'center' as const, overflow: 'hidden' as const,
     marginRight: 9,
   };
   return <View style={frame}>
-    {failed ? <Text style={{ color: '#11623a', fontWeight: '700', fontSize: Math.max(10, size / 3) }}>{initials}</Text>
+    {failed ? <Text style={{ color: colors.greenDeep, fontWeight: '700', fontSize: Math.max(10, size / 3) }}>{initials}</Text>
       : <Image
           accessibilityLabel={kind === 'team' ? `${name} badge` : `${name} portrait`}
           source={{ uri: `${API_URL}/media/${kind === 'team' ? 'teams' : 'players'}/${id}` }}
