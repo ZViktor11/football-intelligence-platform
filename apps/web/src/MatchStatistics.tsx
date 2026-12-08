@@ -11,8 +11,22 @@ export type Statistics = {
   awayPossessionPercent: number | null
   possessionSide: 'HOME' | 'AWAY' | null
 }
+export type StatisticEvent = {
+  type: 'GOAL' | 'YELLOW_CARD' | 'RED_CARD' | 'SUBSTITUTION'
+  teamId: number | null
+  isSecondYellow?: boolean
+}
 type Props = {
-  match: { id: number; status: string; homeTeam: { name: string }; awayTeam: { name: string }; statistics?: Statistics }
+  match: {
+    id: number
+    status: string
+    homeScore: number
+    awayScore: number
+    homeTeam: { id: number; name: string }
+    awayTeam: { id: number; name: string }
+    statistics?: Statistics
+  }
+  events?: StatisticEvent[]
   onChanged?: () => void | Promise<unknown>
   token?: string | null
   onSessionExpired?: () => void
@@ -50,11 +64,22 @@ export function StatisticComparison({ title, homeValue, awayValue, suffix = '', 
   </div>
 }
 
-export default function MatchStatistics({ match, token, onChanged, onSessionExpired }: Props) {
+export default function MatchStatistics({ match, events, token, onChanged, onSessionExpired }: Props) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const stats = match.statistics
-  if (!stats || (!token && !stats.shotsOnTargetEnabled && !stats.possessionEnabled)) return null
+  // Match score is the authoritative value, including own goals.
+  // Cards come from the already-loaded event timeline, not a second API call.
+  const cards = events?.reduce((result, event) => {
+    const side = event.teamId === match.homeTeam.id ? 'home'
+      : event.teamId === match.awayTeam.id ? 'away' : null
+    if (!side) return result
+    if (event.type === 'YELLOW_CARD') {
+      result[side].yellow++
+      if (event.isSecondYellow) result[side].red++
+    } else if (event.type === 'RED_CARD') result[side].red++
+    return result
+  }, { home: { yellow: 0, red: 0 }, away: { yellow: 0, red: 0 } })
 
   const settingsEditable = match.status === 'SCHEDULED' || match.status === 'PRE_MATCH'
   const live = match.status === 'LIVE'
@@ -84,10 +109,10 @@ export default function MatchStatistics({ match, token, onChanged, onSessionExpi
         <p className="eyebrow">Match centre</p>
         <h2>Match statistics</h2>
       </div>
-      {(stats.shotsOnTargetEnabled || stats.possessionEnabled) && <span className="status-badge">Head to head</span>}
+      <span className="status-badge">Head to head</span>
     </div>
     {error && <p className="form-alert form-alert--error" role="alert">{error}</p>}
-    {token && settingsEditable && <div className="stat-settings" aria-label="Statistics configuration">
+    {token && stats && settingsEditable && <div className="stat-settings" aria-label="Statistics configuration">
       <label className="stat-setting">
         <input type="checkbox" checked={stats.shotsOnTargetEnabled} disabled={busy}
           onChange={e => void change('settings', { shotsOnTargetEnabled: e.target.checked, possessionEnabled: stats.possessionEnabled })} />
@@ -99,19 +124,25 @@ export default function MatchStatistics({ match, token, onChanged, onSessionExpi
         Track possession
       </label>
     </div>}
-    {(stats.shotsOnTargetEnabled || stats.possessionEnabled) && <div className="stat-board">
+    <div className="stat-board">
       <div className="stat-board__teams">
         <strong>{match.homeTeam.name}</strong>
         <span>VS</span>
         <strong>{match.awayTeam.name}</strong>
       </div>
-      {stats.possessionEnabled && <StatisticComparison title="Possession" homeValue={stats.homePossessionPercent}
+      <StatisticComparison title="Goals" homeValue={match.homeScore} awayValue={match.awayScore}
+        homeName={match.homeTeam.name} awayName={match.awayTeam.name} />
+      {stats?.possessionEnabled && <StatisticComparison title="Possession" homeValue={stats.homePossessionPercent}
         awayValue={stats.awayPossessionPercent} suffix="%" homeName={match.homeTeam.name} awayName={match.awayTeam.name} />}
-      {stats.shotsOnTargetEnabled && <StatisticComparison title="Shots on target" homeValue={stats.homeShotsOnTarget}
+      {stats?.shotsOnTargetEnabled && <StatisticComparison title="Shots on target" homeValue={stats.homeShotsOnTarget}
         awayValue={stats.awayShotsOnTarget} homeName={match.homeTeam.name} awayName={match.awayTeam.name} />}
-    </div>}
+      {cards && <StatisticComparison title="Yellow cards" homeValue={cards.home.yellow} awayValue={cards.away.yellow}
+        homeName={match.homeTeam.name} awayName={match.awayTeam.name} />}
+      {cards && <StatisticComparison title="Red cards" homeValue={cards.home.red} awayValue={cards.away.red}
+        homeName={match.homeTeam.name} awayName={match.awayTeam.name} />}
+    </div>
 
-    {token && stats.shotsOnTargetEnabled && (live || match.status === 'HALF_TIME') && <div className="stat-admin-controls">
+    {token && stats?.shotsOnTargetEnabled && (live || match.status === 'HALF_TIME') && <div className="stat-admin-controls">
       <h3>Shots on target · live counters</h3>
       <div className="stat-counter-grid">
         {(['HOME', 'AWAY'] as const).map(side => {
@@ -129,7 +160,7 @@ export default function MatchStatistics({ match, token, onChanged, onSessionExpi
         })}
       </div>
     </div>}
-    {token && stats.possessionEnabled && live && <div className="stat-admin-controls">
+    {token && stats?.possessionEnabled && live && <div className="stat-admin-controls">
       <h3>Possession · live timer</h3>
       <div className="stat-possession-actions" role="group" aria-label="Select team in possession or pause">
         {(['HOME', 'AWAY', null] as const).map(side =>
