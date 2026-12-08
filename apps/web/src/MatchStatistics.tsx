@@ -50,7 +50,7 @@ export function StatisticComparison({ title, homeValue, awayValue, suffix = '', 
   const awayShare = valid && sum > 0 ? away / sum * 100 : 0
   const isEmpty = !valid || sum === 0
 
-  return <div className="stat-comparison" aria-label={`${title}: ${homeName} ${homeValue ?? 'unknown'}${suffix}; ${awayName} ${awayValue ?? 'unknown'}${suffix}`}>
+  return <div className={`stat-comparison${indicator ? ` stat-comparison--${indicator}` : ""}`} aria-label={`${title}: ${homeName} ${homeValue ?? 'unknown'}${suffix}; ${awayName} ${awayValue ?? 'unknown'}${suffix}`}>
     <div className="stat-comparison__values">
       <span className="stat-comparison__number" title={homeName}>{homeValue === null ? '—' : `${homeValue}${suffix}`}</span>
       <span className="stat-comparison__title">{indicator && <span className={`stat-comparison__indicator stat-comparison__indicator--${indicator}`} aria-hidden="true" />}{title}</span>
@@ -127,9 +127,9 @@ export default function MatchStatistics({ match, events, token, onChanged, onSes
     </div>}
     <div className="stat-board">
       <div className="stat-board__teams">
-        <strong>{match.homeTeam.name}</strong>
-        <span>VS</span>
-        <strong>{match.awayTeam.name}</strong>
+        <div className="stat-board__team"><span className="stat-board__side">Home</span><strong>{match.homeTeam.name}</strong></div>
+        <span className="stat-board__versus">VS</span>
+        <div className="stat-board__team stat-board__team--away"><span className="stat-board__side">Away</span><strong>{match.awayTeam.name}</strong></div>
       </div>
       <StatisticComparison title="Goals" indicator="goal" homeValue={match.homeScore} awayValue={match.awayScore}
         homeName={match.homeTeam.name} awayName={match.awayTeam.name} />
