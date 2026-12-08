@@ -12,11 +12,13 @@ import FavoritesPage from './FavoritesPage'
 import FavoriteStar from './FavoriteStar'
 import { useFavorites } from './favorites-context'
 import MatchStatistics from './MatchStatistics'
+import ViewerMatchSidebar from './ViewerMatchSidebar'
 import EntityImage from './EntityImage'
 import type { Statistics } from './MatchStatistics'
 import './App.css'
 import './design-system.css'
 import './sport-layout.css'
+import './dark-viewer.css'
 
 type Team = {
   id: number
@@ -541,6 +543,7 @@ function MatchDetailPage() {
   const [match, setMatch] = useState<Match | null>(null)
   const [events, setEvents] = useState<MatchEvent[]>([])
   const [squad, setSquad] = useState<MatchSquadPlayer[]>([])
+  const [activeTab, setActiveTab] = useState<'statistics' | 'events' | 'lineups'>('statistics')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -744,8 +747,9 @@ function MatchDetailPage() {
       )}
 
       {!loading && !error && match && (
-        <>
-          <section className="matches-section match-detail">
+        <div className="viewer-match-grid">
+          <div className="viewer-match-main">
+            <section className="matches-section match-detail">
             <div className="match-meta">
               <div>
                 <strong><Link className="detail-link" to={`/competitions/${match.season.competition.id}?fromMatch=${id}`}>{match.season.competition.name}</Link></strong>
@@ -800,9 +804,18 @@ function MatchDetailPage() {
             </div>
           </section>
 
-          <MatchStatistics match={match} events={events} />
-
-          <section className="matches-section timeline-section">
+          <nav className="viewer-match-tabs" aria-label="Match sections">
+            {(['statistics', 'events', 'lineups'] as const).map(tab => (
+              <button key={tab} type="button" className={activeTab === tab ? 'viewer-match-tab viewer-match-tab--active' : 'viewer-match-tab'}
+                aria-current={activeTab === tab ? 'page' : undefined}
+                onClick={() => setActiveTab(tab)}>
+                <span aria-hidden="true">{tab === 'statistics' ? '▥' : tab === 'events' ? '◷' : '♙'}</span>
+                {tab === 'statistics' ? 'Statistics' : tab === 'events' ? 'Events' : 'Line-ups'}
+              </button>
+            ))}
+          </nav>
+          {activeTab === 'statistics' && <MatchStatistics match={match} events={events} />}
+          {activeTab === 'events' && <section className="matches-section timeline-section">
             <div className="section-heading">
               <div>
                 <p className="eyebrow">Match timeline</p>
@@ -850,9 +863,9 @@ function MatchDetailPage() {
                 ))}
               </div>
             )}
-          </section>
+          </section>}
 
-          <section className="matches-section lineup-section">
+          {activeTab === 'lineups' && <section className="matches-section lineup-section">
             <div className="section-heading">
               <div>
                 <p className="eyebrow">Match squad</p>
@@ -987,8 +1000,10 @@ function MatchDetailPage() {
                 </div>
               </div>
             )}
-          </section>
-        </>
+          </section>}
+          </div>
+          <ViewerMatchSidebar match={match} />
+        </div>
       )}
     </main>
   )
@@ -2016,8 +2031,10 @@ function TeamDetailPage() {
 
 function App() {
   const { token, error, ready, busy, reload } = useFavorites()
+  const location = useLocation()
+  const isViewer = !location.pathname.startsWith('/admin')
   return (
-    <div className="app">
+    <div className={isViewer ? 'app viewer-theme' : 'app'}>
       <Header />
       {error && <div className="favorite-error" role="alert">
         <span>{error}</span>
