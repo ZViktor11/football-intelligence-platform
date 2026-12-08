@@ -150,7 +150,7 @@ export function RecordCard({
         onChangeText={handleMinuteChange}
         keyboardType="number-pad"
         placeholder="Enter minute (0-120)"
-        placeholderTextColor=colors.muted
+        placeholderTextColor={colors.muted}
         maxLength={3}
         editable={!saving}
         selectTextOnFocus
@@ -258,7 +258,7 @@ export function RecordCard({
         ]}
       >
         {saving ? (
-          <ActivityIndicator color=colors.background />
+          <ActivityIndicator color={colors.background} />
         ) : (
           <Text style={styles.saveText}>Record card</Text>
         )}
