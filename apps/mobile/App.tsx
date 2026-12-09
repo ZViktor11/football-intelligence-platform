@@ -159,6 +159,7 @@ export function MatchDetail({
 
   const [statusUpdating, setStatusUpdating] = useState(false);
   const [deletingEventId, setDeletingEventId] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState<'overview' | 'statistics' | 'events' | 'lineups'>('statistics');
 
   const nextStatus: MatchStatus | null = !match
     ? null
@@ -404,9 +405,9 @@ export function MatchDetail({
         </View>
       ) : (
         <FlatList
-          data={[...(match?.events ?? [])].sort(
+          data={activeTab === 'events' ? [...(match?.events ?? [])].sort(
             (a, b) => (a.minute ?? 0) - (b.minute ?? 0),
-          )}
+          ) : []}
           keyExtractor={(item) => String(item.id)}
           contentContainerStyle={styles.list}
           refreshing={false}
@@ -426,7 +427,62 @@ export function MatchDetail({
                 </View>
               )}
 
-              {match &&
+              {match && (
+                <View style={styles.matchScoreCard}>
+                  <View style={styles.matchScoreHeader}>
+                    <Text style={styles.scoreCompetition} numberOfLines={1}>{match.season?.competition?.name ?? 'Football'}</Text>
+                    <View style={[styles.statusChip, ['LIVE', 'HALF_TIME'].includes(match.status) && styles.liveChip]}>
+                      <Text style={styles.statusChipText}>{statusLabel(match.status)}{match.matchMinute != null && match.status === 'LIVE' ? ` · ${match.matchMinute}'` : ''}</Text>
+                    </View>
+                  </View>
+                  <View style={styles.scoreBoard}>
+                    <Pressable onPress={() => openDetail('team', match.homeTeam.id)} accessibilityRole="link" style={styles.scoreSide}>
+                      <EntityImage kind="team" id={match.homeTeam.id} name={match.homeTeam.name} size={48} />
+                      <Text style={styles.scoreTeam} numberOfLines={3}>{match.homeTeam.name}</Text>
+                    </Pressable>
+                    <View style={styles.scoreCentre}>
+                      <Text style={styles.scoreBig}>{['SCHEDULED', 'PRE_MATCH'].includes(match.status) ? '– : –' : `${match.homeScore} : ${match.awayScore}`}</Text>
+                      <Text style={styles.scoreDate}>{new Date(match.date).toLocaleDateString()}</Text>
+                    </View>
+                    <Pressable onPress={() => openDetail('team', match.awayTeam.id)} accessibilityRole="link" style={styles.scoreSide}>
+                      <EntityImage kind="team" id={match.awayTeam.id} name={match.awayTeam.name} size={48} />
+                      <Text style={styles.scoreTeam} numberOfLines={3}>{match.awayTeam.name}</Text>
+                    </Pressable>
+                  </View>
+                </View>
+              )}
+
+              {match && <View style={styles.matchTabs} accessibilityRole="tablist">
+                {(['overview', 'statistics', 'events', 'lineups'] as const).map(tab => (
+                  <Pressable key={tab} accessibilityRole="tab" accessibilityState={{ selected: activeTab === tab }}
+                    onPress={() => setActiveTab(tab)} style={[styles.matchTab, activeTab === tab && styles.matchTabActive]}>
+                    <Text style={[styles.matchTabIcon, activeTab === tab && styles.matchTabIconActive]}>
+                      {tab === 'overview' ? '◉' : tab === 'statistics' ? '▥' : tab === 'events' ? '◷' : '♙'}
+                    </Text>
+                    <Text style={[styles.matchTabText, activeTab === tab && styles.matchTabTextActive]}>
+                      {tab === 'overview' ? 'Overview' : tab === 'statistics' ? 'Statistics' : tab === 'events' ? 'Events' : 'Line-ups'}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>}
+
+              {match && activeTab === 'overview' && <>
+                <View style={styles.card}>
+                  <Text style={styles.sectionTitle}>Match information</Text>
+                  <View style={styles.infoRow}><Text style={styles.infoLabel}>Competition</Text>
+                    <Text style={styles.infoValue}>{match.season?.competition?.name ?? 'Football'}</Text></View>
+                  <View style={styles.infoRow}><Text style={styles.infoLabel}>Season</Text>
+                    <Text style={styles.infoValue}>{match.season?.name ?? 'Not specified'}</Text></View>
+                  <View style={styles.infoRow}><Text style={styles.infoLabel}>Date</Text>
+                    <Text style={styles.infoValue}>{new Date(match.date).toLocaleString()}</Text></View>
+                  <View style={styles.infoRow}><Text style={styles.infoLabel}>Status</Text>
+                    <Text style={styles.infoValue}>{statusLabel(match.status)}</Text></View>
+                  <View style={styles.infoRow}><Text style={styles.infoLabel}>Events</Text>
+                    <Text style={styles.infoValue}>{match.events?.length ?? 0}</Text></View>
+                </View>
+                {token && <View style={styles.card}>
+                  <Text style={styles.sectionTitle}>Match administration</Text>
+                  {match &&
                 token &&
                 match.status === 'PRE_MATCH' && (
                   <MatchSquadEditor
@@ -473,55 +529,7 @@ export function MatchDetail({
                   </Text>
                 </Pressable>
               )}
-
-              {match && (
-                <View style={styles.card}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Text style={[styles.competition, { flex: 1 }, match.season?.competition && styles.detailLink]} accessibilityRole={match.season?.competition ? 'link' : undefined} onPress={match.season?.competition ? () => openDetail('competition', match.season!.competition!.id) : undefined}>
-                      {match.season?.competition?.name ?? 'Football'}
-                    </Text>
-                    {favorites && match.season?.competition && <FavoriteStar state={favorites} kind="competition" id={match.season.competition.id} />}
-                  </View>
-                  {[match.homeTeam, match.awayTeam].map(team => (
-                    <View key={team.id} style={{ flexDirection: 'row', alignItems: 'center' }}>
-                      <EntityImage kind="team" id={team.id} name={team.name} size={34} />
-                      <Text style={[styles.detailTeams, styles.detailLink, { flex: 1 }]} accessibilityRole="link" onPress={() => openDetail('team', team.id)}>{team.name}</Text>
-                      {favorites && <FavoriteStar state={favorites} kind="team" id={team.id} />}
-                    </View>
-                  ))}
-                  <Text style={styles.detailScore}>
-                    {match.homeScore} – {match.awayScore}
-                  </Text>
-                  <Text style={styles.status}>
-                    {statusLabel(match.status)}
-                  </Text>
-                </View>
-              )}
-
-              {match && <MatchStatistics match={match} token={token} onChanged={loadMatch} onSessionExpired={onSessionExpired} />}
-              {match && <View style={styles.card}>
-                <Text style={styles.sectionTitle}>Lineups</Text>
-                {squad.length === 0 && <Text style={styles.helper}>No lineup available.</Text>}
-                {[match.homeTeam, match.awayTeam].map(team => (
-                  <View key={team.id}>
-                    <Text style={[styles.teamName, styles.detailLink]} accessibilityRole="link" onPress={() => openDetail('team', team.id)}>{team.name}</Text>
-                    {(['STARTER', 'SUBSTITUTE'] as const).map(role => (
-                      <View key={role}>
-                        <Text style={styles.competition}>{role === 'STARTER' ? 'Starting lineup' : 'Substitutes'}</Text>
-                        {squad.filter(entry => entry.teamId === team.id && entry.role === role).map(entry => (
-                          <View key={entry.playerId} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 36 }}>
-                            <EntityImage kind="player" id={entry.playerId} name={entry.player ? entry.player.firstName + ' ' + entry.player.lastName : 'Player'} size={28} />
-                            <Text style={{ flex: 1, color: colors.text }}>{playerLink(entry.playerId, entry.player ? `${entry.player.firstName} ${entry.player.lastName}` : `Player ${entry.playerId}`)}</Text>
-                            {favorites && <FavoriteStar state={favorites} kind="player" id={entry.playerId} />}
-                          </View>
-                        ))}
-                      </View>
-                    ))}
-                  </View>
-                ))}
-              </View>}
-
-              {match &&
+                  {match &&
                 token &&
                 (match.status === 'LIVE' ||
                   match.status === 'HALF_TIME') && (
@@ -575,8 +583,37 @@ export function MatchDetail({
     onSessionExpired={onSessionExpired}
                   />
                 )}
+                </View>}
+              </>}
 
-              <Text style={styles.sectionTitle}>Match events</Text>
+              {match && activeTab === 'statistics' && <MatchStatistics match={match} token={token}
+                onChanged={loadMatch} onSessionExpired={onSessionExpired} />}
+
+              {match && activeTab === 'lineups' && <>
+                {match && <View style={styles.card}>
+                <Text style={styles.sectionTitle}>Lineups</Text>
+                {squad.length === 0 && <Text style={styles.helper}>No lineup available.</Text>}
+                {[match.homeTeam, match.awayTeam].map(team => (
+                  <View key={team.id}>
+                    <Text style={[styles.teamName, styles.detailLink]} accessibilityRole="link" onPress={() => openDetail('team', team.id)}>{team.name}</Text>
+                    {(['STARTER', 'SUBSTITUTE'] as const).map(role => (
+                      <View key={role}>
+                        <Text style={styles.competition}>{role === 'STARTER' ? 'Starting lineup' : 'Substitutes'}</Text>
+                        {squad.filter(entry => entry.teamId === team.id && entry.role === role).map(entry => (
+                          <View key={entry.playerId} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 36 }}>
+                            <EntityImage kind="player" id={entry.playerId} name={entry.player ? entry.player.firstName + ' ' + entry.player.lastName : 'Player'} size={28} />
+                            <Text style={{ flex: 1, color: colors.text }}>{playerLink(entry.playerId, entry.player ? `${entry.player.firstName} ${entry.player.lastName}` : `Player ${entry.playerId}`)}</Text>
+                            {favorites && <FavoriteStar state={favorites} kind="player" id={entry.playerId} />}
+                          </View>
+                        ))}
+                      </View>
+                    ))}
+                  </View>
+                ))}
+              </View>}
+              </>}
+
+              {match && activeTab === 'events' && <Text style={styles.sectionTitle}>Match events</Text>}
             </>
           }
           renderItem={({ item }) => {
@@ -640,11 +677,9 @@ export function MatchDetail({
               </View>
             );
           }}
-          ListEmptyComponent={
-            <Text style={styles.helper}>
-              No events recorded.
-            </Text>
-          }
+          ListEmptyComponent={activeTab === 'events' ? (
+            <Text style={styles.helper}>No events recorded.</Text>
+          ) : null}
         />
       )}
     </SafeAreaView>
@@ -786,6 +821,35 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  matchScoreCard: {
+    borderRadius: 16, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: 1,
+    borderColor: colors.border, marginBottom: 10,
+  },
+  matchScoreHeader: {
+    backgroundColor: colors.greenTint, paddingVertical: 13, paddingHorizontal: 15,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8,
+  },
+  scoreCompetition: { color: colors.text, fontSize: 12, fontWeight: '700', flexShrink: 1 },
+  statusChip: { backgroundColor: colors.cardMuted, borderRadius: 8, paddingVertical: 6, paddingHorizontal: 10 },
+  liveChip: { backgroundColor: colors.greenDeep },
+  statusChipText: { color: colors.text, fontWeight: '800', fontSize: 11 },
+  scoreBoard: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 9, paddingVertical: 22, gap: 5 },
+  scoreSide: { flex: 1, alignItems: 'center', gap: 9, minWidth: 0 },
+  scoreTeam: { color: colors.text, textAlign: 'center', fontWeight: '700', fontSize: 12, lineHeight: 17 },
+  scoreCentre: { alignItems: 'center', gap: 7, minWidth: 102 },
+  scoreBig: { color: colors.text, fontSize: 29, fontWeight: '800', textAlign: 'center', backgroundColor: colors.cardMuted, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, overflow: 'hidden' },
+  scoreDate: { color: colors.muted, fontSize: 11 },
+  matchTabs: { flexDirection: 'row', borderBottomWidth: 1, borderColor: colors.border, marginBottom: 16 },
+  matchTab: { flex: 1, minHeight: 52, borderBottomWidth: 3, borderBottomColor: 'transparent', alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 8 },
+  matchTabActive: { borderBottomColor: colors.accent },
+  matchTabIcon: { color: colors.muted, fontSize: 16, fontWeight: '700' },
+  matchTabIconActive: { color: colors.accent },
+  matchTabText: { color: colors.mutedLight, fontSize: 11, fontWeight: '700' },
+  matchTabTextActive: { color: colors.accentSoft },
+  infoRow: { flexDirection: 'row', justifyContent: 'space-between', borderBottomWidth: 1, borderColor: colors.border, paddingVertical: 12, gap: 12 },
+  infoLabel: { color: colors.muted, flex: 1, fontSize: 13 },
+  infoValue: { color: colors.text, flex: 1.4, textAlign: 'right', fontWeight: '600', fontSize: 13 },
+
   detailLink: { color: colors.accentSoft, textDecorationLine: 'underline' },
   accountRow: {
     gap: 8,
