@@ -75,13 +75,13 @@ function CompetitionSeason({ season }: { season: Season }) {
   </>;
 }
 
-export function PublicDetail({ kind, id, onBack }: { kind: DetailKind | null; id: number; onBack: () => void }) {
+export function PublicDetail({ kind, id, onBack, initialSeasonId }: { kind: DetailKind | null; id: number; onBack: () => void; initialSeasonId?: number | null }) {
   const { session, favorites } = useSession();
   const [data, setData] = useState<Detail | null>(null);
   const [history, setHistory] = useState<History[]>([]);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
-  const [seasonId, setSeasonId] = useState<number | null>(null);
+  const [seasonId, setSeasonId] = useState<number | null>(initialSeasonId ?? null);
   const valid = kind !== null && Number.isSafeInteger(id) && id > 0;
   useEffect(() => {
     if (!valid) return;
@@ -152,6 +152,6 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: '700', color: colors.text },
   heading: { fontSize: 17, fontWeight: '700', color: colors.text },
   muted: { color: colors.mutedLight },
-  link: { color: colors.accentSoft, textDecorationLine: 'underline', paddingVertical: 6, fontSize: 16 },
+  link: { color: colors.accentSoft, paddingVertical: 7, fontSize: 15, fontWeight: '700' },
   row: { borderBottomWidth: 1, borderBottomColor: colors.cardMuted, paddingVertical: 6, gap: 4 },
 });
