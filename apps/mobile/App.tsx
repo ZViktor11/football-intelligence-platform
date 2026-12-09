@@ -414,14 +414,6 @@ export function MatchDetail({
     <SafeAreaView style={styles.container}>
       <StatusBar style="light" />
 
-      <View style={styles.header}>
-        <Pressable onPress={onBack}>
-          <Text style={styles.backButton}>← Back to matches</Text>
-        </Pressable>
-        <Text style={styles.title}>Match details</Text>
-        {favorites && <FavoriteStar state={favorites} kind="match" id={matchId} />}
-      </View>
-
       {loading && !match ? (
         <View style={styles.center}>
           <ActivityIndicator color={colors.accent} size="large" />
@@ -437,6 +429,15 @@ export function MatchDetail({
           onRefresh={() => void loadMatch()}
           ListHeaderComponent={
             <>
+              <View style={styles.matchDetailHeader}>
+                <View style={styles.matchDetailHeaderRow}>
+                  <Pressable onPress={onBack} accessibilityRole="button" style={styles.matchDetailBack}>
+                    <Text style={styles.backButton}>← Back to matches</Text>
+                  </Pressable>
+                  {favorites && <FavoriteStar state={favorites} kind="match" id={matchId} />}
+                </View>
+                <Text style={styles.matchDetailTitle}>Match details</Text>
+              </View>
               {error && (
                 <View style={styles.errorBox}>
                   <Text style={styles.errorText}>{error}</Text>
@@ -869,6 +870,30 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  matchDetailHeader: {
+    gap: 5,
+    paddingHorizontal: 2,
+    paddingTop: 1,
+    paddingBottom: 13,
+  },
+  matchDetailHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 34,
+  },
+  matchDetailBack: {
+    justifyContent: 'center',
+    minHeight: 38,
+    flexShrink: 1,
+  },
+  matchDetailTitle: {
+    color: colors.text,
+    fontSize: 23,
+    fontWeight: '800',
+    marginTop: 0,
+    marginBottom: 1,
+  },
   competitionLink: { flexDirection: 'row', alignItems: 'center', flexShrink: 1, gap: 7, minHeight: 34 },
   competitionLinkArrow: { color: colors.accentSoft, fontSize: 24, fontWeight: '700' },
   matchQuickLinks: { paddingHorizontal: 13, paddingTop: 13, flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
@@ -908,7 +933,7 @@ const styles = StyleSheet.create({
   infoLabel: { color: colors.muted, flex: 1, fontSize: 13 },
   infoValue: { color: colors.text, flex: 1.4, textAlign: 'right', fontWeight: '600', fontSize: 13 },
 
-  detailLink: { color: colors.accentSoft, textDecorationLine: 'underline' },
+  detailLink: { color: colors.accentSoft, fontWeight: '600' },
   accountRow: {
     gap: 8,
     marginTop: 12,
