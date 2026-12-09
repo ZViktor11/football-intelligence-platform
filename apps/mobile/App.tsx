@@ -73,6 +73,7 @@ type Match = {
   homeTeam: { id: number; name: string };
   awayTeam: { id: number; name: string };
   season?: {
+    id: number;
     name: string;
     competition?: { id: number; name: string };
   };
@@ -381,6 +382,28 @@ export function MatchDetail({
     }
   }
 
+  function openCompetition(match: Match) {
+    const competitionId = match.season?.competition?.id;
+    if (competitionId == null) return;
+    router.push({
+      pathname: '/details/[kind]/[id]',
+      params: { kind: 'competition', id: String(competitionId), ...(match.season?.id != null ? { seasonId: String(match.season.id) } : {}) },
+    });
+  }
+
+  function openStandings(match: Match) {
+    if (match.season?.id == null) return;
+    router.push({
+      pathname: '/standings/[id]',
+      params: {
+        id: String(match.season.id),
+        season: match.season.name,
+        competition: match.season.competition?.name ?? 'Competition',
+        ...(match.season.competition?.id != null ? { competitionId: String(match.season.competition.id) } : {}),
+      },
+    });
+  }
+
   function playerLink(id: number | null | undefined, fallback = 'Unknown player') {
     const player = players.find(p => p.id === id);
     const name = player ? `${player.firstName} ${player.lastName}` : fallback;
@@ -430,10 +453,28 @@ export function MatchDetail({
               {match && (
                 <View style={styles.matchScoreCard}>
                   <View style={styles.matchScoreHeader}>
-                    <Text style={styles.scoreCompetition} numberOfLines={1}>{match.season?.competition?.name ?? 'Football'}</Text>
+                    {match.season?.competition?.id != null ? (
+                      <Pressable onPress={() => openCompetition(match)} accessibilityRole="link"
+                        accessibilityLabel={`Open ${match.season.competition.name} competition`} style={styles.competitionLink}>
+                        <Text style={styles.scoreCompetition} numberOfLines={1}>{match.season.competition.name}</Text>
+                        <Text style={styles.competitionLinkArrow} accessibilityElementsHidden>›</Text>
+                      </Pressable>
+                    ) : <Text style={styles.scoreCompetition}>Football</Text>}
                     <View style={[styles.statusChip, ['LIVE', 'HALF_TIME'].includes(match.status) && styles.liveChip]}>
                       <Text style={styles.statusChipText}>{statusLabel(match.status)}{match.matchMinute != null && match.status === 'LIVE' ? ` · ${match.matchMinute}'` : ''}</Text>
                     </View>
+                  </View>
+                  <View style={styles.matchQuickLinks}>
+                    <Pressable onPress={() => openCompetition(match)}
+                      disabled={match.season?.competition?.id == null} accessibilityRole="button"
+                      accessibilityLabel="Open competition" style={[styles.matchQuickLink, match.season?.competition?.id == null && styles.quickLinkDisabled]}>
+                      <Text style={styles.matchQuickLinkText}>Competition ›</Text>
+                    </Pressable>
+                    <Pressable onPress={() => openStandings(match)}
+                      disabled={match.season?.id == null} accessibilityRole="button"
+                      accessibilityLabel="View league standings" style={[styles.matchQuickLink, styles.matchQuickLinkEmphasis, match.season?.id == null && styles.quickLinkDisabled]}>
+                      <Text style={styles.matchQuickLinkText}>League table ›</Text>
+                    </Pressable>
                   </View>
                   <View style={styles.scoreBoard}>
                     <Pressable onPress={() => openDetail('team', match.homeTeam.id)} accessibilityRole="link" style={styles.scoreSide}>
@@ -470,7 +511,14 @@ export function MatchDetail({
                 <View style={styles.card}>
                   <Text style={styles.sectionTitle}>Match information</Text>
                   <View style={styles.infoRow}><Text style={styles.infoLabel}>Competition</Text>
-                    <Text style={styles.infoValue}>{match.season?.competition?.name ?? 'Football'}</Text></View>
+                    <Pressable disabled={match.season?.competition?.id == null} onPress={() => openCompetition(match)}
+                      accessibilityRole="link" style={styles.infoValuePressable}>
+                      <Text style={styles.infoValueLink}>{match.season?.competition?.name ?? 'Football'} ›</Text>
+                    </Pressable></View>
+                  <Pressable disabled={match.season?.id == null} onPress={() => openStandings(match)}
+                    accessibilityRole="button" style={styles.overviewStandingsLink}>
+                    <Text style={styles.matchQuickLinkText}>View full standings ›</Text>
+                  </Pressable>
                   <View style={styles.infoRow}><Text style={styles.infoLabel}>Season</Text>
                     <Text style={styles.infoValue}>{match.season?.name ?? 'Not specified'}</Text></View>
                   <View style={styles.infoRow}><Text style={styles.infoLabel}>Date</Text>
@@ -821,6 +869,16 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  competitionLink: { flexDirection: 'row', alignItems: 'center', flexShrink: 1, gap: 7, minHeight: 34 },
+  competitionLinkArrow: { color: colors.accentSoft, fontSize: 24, fontWeight: '700' },
+  matchQuickLinks: { paddingHorizontal: 13, paddingTop: 13, flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  matchQuickLink: { flexGrow: 1, flexBasis: 105, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, paddingVertical: 11, paddingHorizontal: 12, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  matchQuickLinkEmphasis: { backgroundColor: colors.greenTint, borderColor: colors.greenDeep },
+  matchQuickLinkText: { color: colors.accentSoft, fontWeight: '700', fontSize: 13 },
+  quickLinkDisabled: { opacity: 0.45 },
+  infoValuePressable: { flex: 1.4, alignItems: 'flex-end', justifyContent: 'center', minHeight: 30 },
+  infoValueLink: { color: colors.accentSoft, textAlign: 'right', fontWeight: '700', fontSize: 13 },
+  overviewStandingsLink: { borderWidth: 1, borderColor: colors.greenDeep, padding: 12, borderRadius: 10, backgroundColor: colors.greenTint, marginTop: 10, alignItems: 'center' },
   matchScoreCard: {
     borderRadius: 16, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: 1,
     borderColor: colors.border, marginBottom: 10,
