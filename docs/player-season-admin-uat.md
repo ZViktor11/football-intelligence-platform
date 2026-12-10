@@ -52,3 +52,9 @@ Check the full GitHub Actions run (API migrations, unit tests, database E2E, web
 - The mobile match-date roster change `f33121d306d10f2874500e2e7d7051d82b9c60e2` also passed https://github.com/ZViktor11/football-intelligence-platform/actions/runs/47317199435
 - Production verification **not established**. The public Vercel URL could not be fetched in the available browsing environment; no authorized Vercel, Render, or production DB access was available. A passing GitHub Actions run does not prove deployment or production migration success.
 - Production acceptance still requires deployment IDs/commit verification and authenticated/manual UAT for profile create/edit, season registration, transfer, permissions, match-squad selection, historical squad visibility, and mobile devices. Run destructive UAT only on a dedicated test tenant/database.
+
+## 2026. december 10-i kézi UAT-eredmények
+
+A fizikai Android-készüléken és telepített webes felületen ténylegesen végrehajtott, szerepkör-, mérkőzésesemény-, játékosigazolási, átigazolási és versenyhatár-ellenőrzések eredményeit a [2026-12-10-i UAT-jegyzőkönyv](2026-12-10-uat-jegyzokonyv.md) részletezi. Az ezen a lapon korábban szereplő „pending / not performed” bejegyzések korábbi időpontbeli állapotot rögzítenek, nem a december 10-i teszteredményeket.
+
+A második sárga lap `🟨 → 🟥` megjelenítése nyitott, nem blokkoló fejlesztési javaslat. A dokumentált kézi tesztek nem egyenértékűek a teljes biztonsági audittal vagy az éles telepítés commitazonosságának igazolásával.
