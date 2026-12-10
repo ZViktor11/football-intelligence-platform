@@ -76,6 +76,7 @@ export function RecordGoal({
 }: RecordGoalProps) {
   const [teamId, setTeamId] = useState<number>(homeTeam.id);
   const [playerId, setPlayerId] = useState<number | null>(null);
+  const [isOwnGoal, setIsOwnGoal] = useState(false);
   const [editedMinute, setEditedMinute] = useState<{ matchId: number; value: string } | null>(null);
   const minute = editedMinute?.matchId === matchId
     ? editedMinute.value
@@ -148,13 +149,15 @@ export function RecordGoal({
         matchId,
         teamId,
         minute: parsedMinute,
+        isOwnGoal,
         ...(playerId !== null ? { playerId } : {}),
       });
 
       setPlayerId(null);
       setEditedMinute(null);
+      setIsOwnGoal(false);
       await onSaved();
-      setSuccess('Goal recorded successfully.');
+      setSuccess(isOwnGoal ? 'Own goal recorded successfully.' : 'Goal recorded successfully.');
     } catch (err) {
       if (err instanceof SessionExpiredError) {
         onSessionExpired();
@@ -194,7 +197,7 @@ export function RecordGoal({
         You can change it for an earlier event.
       </Text>
 
-      <Text style={styles.label}>Scoring team</Text>
+      <Text style={styles.label}>{isOwnGoal ? 'Team committing the own goal' : 'Scoring team'}</Text>
 
       <View style={styles.row}>
         {[homeTeam, awayTeam].map((team) => (
@@ -212,7 +215,18 @@ export function RecordGoal({
         ))}
       </View>
 
-      <Text style={styles.label}>Goalscorer (optional)</Text>
+      <Pressable
+        onPress={() => { setIsOwnGoal(value => !value); setError(null); setSuccess(null); }}
+        disabled={saving}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: isOwnGoal }}
+        style={[styles.option, isOwnGoal && styles.selected]}
+      >
+        <Text style={styles.optionText}>{isOwnGoal ? '☑ Own goal' : '☐ Own goal'}</Text>
+      </Pressable>
+      {isOwnGoal && <Text style={styles.hint}>Select the team whose player scored the own goal. The point is awarded to the opposing team.</Text>}
+
+      <Text style={styles.label}>{isOwnGoal ? 'Player committing the own goal (optional)' : 'Goalscorer (optional)'}</Text>
 
       <Pressable
         onPress={() => setPlayerId(null)}
