@@ -331,12 +331,12 @@ export function MatchDetail({
   }, []);
 
   async function removeEvent(eventId: number) {
-    if (!token || deletingEventId !== null) return;
+    if (!adminToken || deletingEventId !== null) return;
 
     setDeletingEventId(eventId);
 
     try {
-      await deleteMatchEvent(token, eventId);
+      await deleteMatchEvent(adminToken, eventId);
       await loadMatch();
     } catch (err) {
       if (err instanceof SessionExpiredError) {
@@ -354,7 +354,7 @@ export function MatchDetail({
   }
 
   function confirmDeleteEvent(event: MatchEvent) {
-    if (!token || deletingEventId !== null) return;
+    if (!adminToken || deletingEventId !== null) return;
 
     Alert.alert(
       'Delete match event?',
