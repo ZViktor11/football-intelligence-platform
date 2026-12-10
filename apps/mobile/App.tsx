@@ -711,7 +711,7 @@ export function MatchDetail({
                         item.type === 'GOAL'
                           ? styles.goalIndicator
                           : item.type === 'YELLOW_CARD'
-                            ? styles.yellowIndicator
+                            ? (item.isSecondYellow ? styles.redIndicator : styles.yellowIndicator)
                             : item.type === 'RED_CARD'
                               ? styles.redIndicator
                               : styles.substitutionIndicator,
@@ -719,7 +719,7 @@ export function MatchDetail({
                     />
                     <Text style={styles.eventText}>
                       {item.type === 'SUBSTITUTION' ? <>Substitution · {playerLink(item.playerOutId)} → {playerLink(item.playerInId)}</>
-                        : <>{item.type === 'GOAL' ? (item.isOwnGoal ? 'Own goal' : 'Goal') : item.type === 'RED_CARD' ? 'Red card' : 'Yellow card'} · {playerLink(item.playerId, item.player ? `${item.player.firstName} ${item.player.lastName}` : 'Unknown player')}
+                        : <>{item.type === 'GOAL' ? (item.isOwnGoal ? 'Own goal' : 'Goal') : item.type === 'RED_CARD' ? 'Red card' : item.isSecondYellow ? 'Second yellow · sent off' : 'Yellow card'} · {playerLink(item.playerId, item.player ? `${item.player.firstName} ${item.player.lastName}` : 'Unknown player')}
                           {item.assistPlayerId != null && <> · Assist: {playerLink(item.assistPlayerId)}</>}</>}
                     </Text>
                   </View>
