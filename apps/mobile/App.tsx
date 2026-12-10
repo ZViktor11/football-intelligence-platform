@@ -160,7 +160,30 @@ export function MatchDetail({
 
   const [statusUpdating, setStatusUpdating] = useState(false);
   const [deletingEventId, setDeletingEventId] = useState<number | null>(null);
+  const [canAdministerMatch, setCanAdministerMatch] = useState(false);
+  const adminToken = canAdministerMatch ? token : null;
   const [activeTab, setActiveTab] = useState<'overview' | 'statistics' | 'events' | 'lineups'>('statistics');
+
+  useEffect(() => {
+    let active = true;
+    setCanAdministerMatch(false);
+    if (!token) return () => { active = false; };
+
+    void (async () => {
+      try {
+        const response = await authenticatedFetch(`${API_URL}/auth/admin-context`, token);
+        if (!response.ok) return;
+        const context: { matchIds?: number[] } = await response.json();
+        if (active) {
+          setCanAdministerMatch(Array.isArray(context.matchIds) && context.matchIds.includes(matchId));
+        }
+      } catch (err) {
+        if (active && err instanceof SessionExpiredError) onSessionExpired();
+      }
+    })();
+
+    return () => { active = false; };
+  }, [matchId, token, onSessionExpired]);
 
   const nextStatus: MatchStatus | null = !match
     ? null
@@ -177,14 +200,14 @@ export function MatchDetail({
             : null;
 
   async function changeMatchStatus(status: MatchStatus) {
-    if (!match || !token || statusUpdating) return;
+    if (!match || !adminToken || statusUpdating) return;
 
     setStatusUpdating(true);
 
     try {
       const response = await authenticatedFetch(
         `${API_URL}/matches/${match.id}/status`,
-        token,
+        adminToken,
         {
           method: 'PATCH',
           headers: {
@@ -529,21 +552,21 @@ export function MatchDetail({
                   <View style={styles.infoRow}><Text style={styles.infoLabel}>Events</Text>
                     <Text style={styles.infoValue}>{match.events?.length ?? 0}</Text></View>
                 </View>
-                {token && <View style={styles.card}>
+                {adminToken && <View style={styles.card}>
                   <Text style={styles.sectionTitle}>Match administration</Text>
                   {match &&
-                token &&
+                adminToken &&
                 match.status === 'PRE_MATCH' && (
                   <MatchSquadEditor
                     matchId={match.id}
                     homeTeamId={match.homeTeam.id}
                     awayTeamId={match.awayTeam.id}
-                    token={token}
+                    token={adminToken}
                     onChanged={async () => { await loadMatch(); await loadSquad(); }}
                     onSessionExpired={onSessionExpired}
                   />
                 )}
-              {match && token && nextStatus && (
+              {match && adminToken && nextStatus && (
                 <Pressable
                   disabled={statusUpdating}
                   onPress={() =>
@@ -579,7 +602,7 @@ export function MatchDetail({
                 </Pressable>
               )}
                   {match &&
-                token &&
+                adminToken &&
                 (match.status === 'LIVE' ||
                   match.status === 'HALF_TIME') && (
                   <RecordGoal
@@ -590,7 +613,7 @@ export function MatchDetail({
   players={players}
   squad={squad}
   events={match.events ?? []}
-  token={token}
+  token={adminToken}
   onSaved={async () => {
     await loadMatch();
     await loadSquad();
@@ -600,7 +623,7 @@ export function MatchDetail({
                 )}
 
               {match &&
-                token &&
+                adminToken &&
                 (match.status === 'LIVE' ||
                   match.status === 'HALF_TIME') && (
                   <RecordCard
@@ -611,14 +634,14 @@ export function MatchDetail({
   players={players}
   squad={squad}
   events={match.events ?? []}
-  token={token}
+  token={adminToken}
   onSaved={loadMatch}
     onSessionExpired={onSessionExpired}
 />
                 )}
 
               {match &&
-                token &&
+                adminToken &&
                 (match.status === 'LIVE' ||
                   match.status === 'HALF_TIME') && (
                   <RecordSubstitution
@@ -627,7 +650,7 @@ export function MatchDetail({
                     homeTeam={match.homeTeam}
                     awayTeam={match.awayTeam}
                     events={match.events ?? []}
-                    token={token}
+                    token={adminToken}
                     onSaved={loadMatch}
     onSessionExpired={onSessionExpired}
                   />
@@ -635,7 +658,7 @@ export function MatchDetail({
                 </View>}
               </>}
 
-              {match && activeTab === 'statistics' && <MatchStatistics match={match} token={token}
+              {match && activeTab === 'statistics' && <MatchStatistics match={match} token={adminToken}
                 onChanged={loadMatch} onSessionExpired={onSessionExpired} />}
 
               {match && activeTab === 'lineups' && <>
@@ -705,7 +728,7 @@ export function MatchDetail({
                   </Text>
                 </View>
                 {favorites && item.playerId != null && <FavoriteStar state={favorites} kind="player" id={item.playerId} />}
-                {token && (
+                {adminToken && (
                   <Pressable
                     disabled={deletingEventId !== null}
                     onPress={() => confirmDeleteEvent(item)}
