@@ -94,12 +94,22 @@
 - Másik bajnoksághoz tartozó csapathoz való jogosulatlan igazolási kísérlet elutasítva.
 - Az elutasított kísérlet az adatokat nem módosítja.
 
+### Kiegészítő webes jogosultsági UAT – MATCH_ADMIN (3/3 sikeres)
+
+A hallgató a 10. számozott tesztkör után külön ellenőrizte a webes MATCH_ADMIN jogosultságát:
+
+- Saját, hozzárendelt tesztmérkőzés adminisztrációs felülete elérhető – **sikeres**.
+- Nem hozzárendelt tesztmérkőzés adminisztrációs URL-je közvetlen navigációval sem enged szerkesztést – **sikeres**.
+- A `System administration` menüpont a MATCH_ADMIN számára nem látható – **sikeres**.
+
+A kézi megfigyelés alapján a hozzáférés elutasítása megfelelő; a szerver HTTP 403-válaszának külön, hálózati szintű rögzítése nem történt meg.
+
 ## 4. Összegzés és korlátok
 
-**Az elvégzett 10 számozott funkcionális tesztkör és a javítás utáni ismételt mobilos próba alapján a fő bemutatott funkciók használhatók.** Az Android hat első tesztkörében összesen 28 ellenőrzésből 23 sikeres, 3 hibás, 2 nem tesztelt volt; a javítás után 5 sikeres ellenőrzés és 1 nyitott megjelenítési eltérés szerepelt. A webes 7–10. tesztkör mind a 19 ellenőrzése sikeres.
+**Az elvégzett 10 számozott funkcionális tesztkör és a javítás utáni ismételt mobilos próba alapján a fő bemutatott funkciók használhatók.** Az Android hat első tesztkörében összesen 28 ellenőrzésből 23 sikeres, 3 hibás, 2 nem tesztelt volt; a javítás után 5 sikeres ellenőrzés és 1 nyitott megjelenítési eltérés szerepelt. A webes 7–10. tesztkör mind a 19 ellenőrzése sikeres. A külön végrehajtott MATCH_ADMIN közvetlen URL-es szerepköri teszt további 3/3 sikeres ellenőrzést adott (összesen 22 sikeres webes ellenőrzés).
 
 Az eredeti hibák közül az öngól funkcióját újratesztelték és sikeresnek jelentették, a második sárga lap kívánt, külön sárga → piros grafikus jelölése **továbbra is nyitott, nem blokkoló fejlesztési igény**.
 
-Ez az összegzés **nem állítja**, hogy az eredeti `docs/player-season-admin-uat.md` összes tételét minden részletében ellenőrizték. Különösen a SYSTEM_ADMIN szerepkör felületi tesztje, a másik mérkőzésre mutató közvetlen webes URL tiltásának ellenőrzése, valamennyi historikus squad-nézet és a telepített API pontos commit-azonosítója nem került külön dokumentálásra. A tesztfiókok jelszavai szándékosan nem szerepelnek a nyilvános repositoryban.
+Ez az összegzés **nem állítja**, hogy az eredeti `docs/player-season-admin-uat.md` összes tételét minden részletében ellenőrizték. Különösen a SYSTEM_ADMIN szerepkör felületi tesztje, valamennyi historikus squad-nézet és a telepített API pontos commit-azonosítója nem került külön dokumentálásra. A tesztfiókok jelszavai szándékosan nem szerepelnek a nyilvános repositoryban.
 
 **Kiadási döntés:** a hallgató a nem blokkoló második-sárga-jelölési eltérés javítását elhalasztotta, és a dokumentáció/leadás előkészítését kérte. A `main` ágra történő összevonás ettől független, külön művelet.
