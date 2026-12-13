@@ -1,12 +1,15 @@
-import { IsDateString, IsNumber } from 'class-validator';
+import { IsDateString, IsInt } from 'class-validator';
 
 export class CreateMatchDto {
-  @IsNumber()
-  homeTeamId!: number;
-
-  @IsNumber()
-  awayTeamId!: number;
-
   @IsDateString()
-  date!: string;
+  date: string;
+
+  @IsInt()
+  homeTeamId: number;
+
+  @IsInt()
+  awayTeamId: number;
+
+  @IsInt()
+  seasonId: number;
 }

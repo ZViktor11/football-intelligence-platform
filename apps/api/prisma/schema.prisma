@@ -8,11 +8,88 @@ datasource db {
   provider = "postgresql"
 }
 
-model League {
+model User {
+  id           Int     @id @default(autoincrement())
+  email        String  @unique
+  passwordHash String
+  firstName    String?
+  lastName     String?
+  isActive     Boolean @default(true)
+
+  roleAssignments       RoleAssignment[]
+  refreshTokens         RefreshToken[]
+  matchAdminAssignments MatchAdminAssignment[]
+  matchReports          MatchReport[]          @relation("MatchReportAuthor")
+  reviewedMatchReports  MatchReport[]          @relation("MatchReportReviewer")
+  auditLogs             AuditLog[]
+  favorites             Favorite[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model RoleAssignment {
+  id   Int  @id @default(autoincrement())
+  role Role
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  competitionId Int?
+  competition   Competition? @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
+model Competition {
+  id          Int     @id @default(autoincrement())
+  name        String
+  description String?
+  isActive    Boolean @default(true)
+
+  halfDurationMinutes Int @default(45)
+
+  standingsTieBreakers Json @default("[\"POINTS\",\"GOAL_DIFFERENCE\",\"GOALS_FOR\",\"HEAD_TO_HEAD_POINTS\",\"HEAD_TO_HEAD_GOAL_DIFFERENCE\",\"HEAD_TO_HEAD_GOALS_FOR\",\"FAIR_PLAY\",\"DRAWING_OF_LOTS\"]")
+
+  seasons         Season[]
+  roleAssignments RoleAssignment[]
+  favorites       Favorite[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Season {
   id   Int    @id @default(autoincrement())
   name String
+  standingsDrawSeed String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
 
-  teams Team[]
+  competitionId Int
+  competition   Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+
+  startsAt DateTime?
+  endsAt   DateTime?
+
+  matches Match[]
+  teams   Team[]
+  playerMemberships PlayerTeamMembership[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([competitionId, name])
 }
 
 model Team {
@@ -20,102 +97,313 @@ model Team {
   name String
   city String?
 
-  leagueId Int?
-  league   League? @relation(fields: [leagueId], references: [id])
+  seasonId Int
+  season   Season @relation(fields: [seasonId], references: [id], onDelete: Cascade)
 
-  players Player[]
+  homeMatches Match[] @relation("HomeTeamMatches")
+  awayMatches Match[] @relation("AwayTeamMatches")
 
-  homeMatches Match[] @relation("HomeTeam")
-  awayMatches Match[] @relation("AwayTeam")
+  players           Player[]
+  memberships       PlayerTeamMembership[]
+  staffMembers      StaffMember[]
+  imageAsset        ImageAsset?
+  matchEvents       MatchEvent[]
+  matchSquadEntries MatchSquadPlayer[]
+  favorites         Favorite[]
 
-  events  Event[]
-  lineups Lineup[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([seasonId, name])
 }
 
 model Player {
-  id    Int    @id @default(autoincrement())
-  name  String
-  goals Int    @default(0)
+  id        Int       @id @default(autoincrement())
+  firstName String
+  lastName  String
+  birthDate DateTime?
+  position  String?
+  isActive  Boolean   @default(true)
+  createdByUserId Int?
+
+  matchEvents           MatchEvent[]       @relation("EventPlayer")
+  assistEvents          MatchEvent[]       @relation("AssistPlayer")
+  substitutionOutEvents MatchEvent[]       @relation("SubstitutionPlayerOut")
+  substitutionInEvents  MatchEvent[]       @relation("SubstitutionPlayerIn")
+  matchSquadEntries     MatchSquadPlayer[]
+  favorites             Favorite[]
+  memberships           PlayerTeamMembership[]
+  imageAsset            ImageAsset?
 
   teamId Int?
-  team   Team? @relation(fields: [teamId], references: [id])
+  team   Team? @relation(fields: [teamId], references: [id], onDelete: SetNull)
 
-  eventsAsMainPlayer Event[] @relation("EventMainPlayer")
-  eventsAsPlayerIn   Event[] @relation("EventPlayerIn")
-  eventsAsPlayerOut  Event[] @relation("EventPlayerOut")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
 
-  lineups Lineup[]
+// A player identity is independent from a team or season. Membership intervals
+// record eligibility without rewriting historical match squad/event records.
+model PlayerTeamMembership {
+  id Int @id @default(autoincrement())
+  playerId Int
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  teamId Int
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  seasonId Int
+  season Season @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  startAt DateTime?
+  endAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([playerId, seasonId])
+  @@index([teamId, seasonId])
+}
+
+// Store binary files separately so public JSON lists never include image bytes.
+model ImageAsset {
+  id Int @id @default(autoincrement())
+  teamId Int? @unique
+  team Team? @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  playerId Int? @unique
+  player Player? @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  mimeType String
+  bytes Bytes
+  updatedAt DateTime @updatedAt
+}
+
+model StaffMember {
+  id        Int       @id @default(autoincrement())
+  firstName String
+  lastName  String
+  role      StaffRole
+  isActive  Boolean   @default(true)
+
+  teamId Int
+  team   Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  matchEvents MatchEvent[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Match {
-  id        Int         @id @default(autoincrement())
-  date      DateTime
-  status    MatchStatus @default(SCHEDULED)
+  id Int @id @default(autoincrement())
+
+  date                DateTime
+  actualStartedAt     DateTime?
+  firstHalfEndedAt    DateTime?
+  secondHalfStartedAt DateTime?
+  actualEndedAt       DateTime?
+  status              MatchStatus @default(SCHEDULED)
 
   homeScore Int @default(0)
   awayScore Int @default(0)
 
-  homePossession Int @default(50)
-  awayPossession Int @default(50)
-
   homeTeamId Int
+  homeTeam   Team @relation("HomeTeamMatches", fields: [homeTeamId], references: [id])
+
   awayTeamId Int
+  awayTeam   Team @relation("AwayTeamMatches", fields: [awayTeamId], references: [id])
 
-  homeTeam Team @relation("HomeTeam", fields: [homeTeamId], references: [id])
-  awayTeam Team @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  seasonId Int
+  season   Season @relation(fields: [seasonId], references: [id], onDelete: Cascade)
 
-  events  Event[]
-  lineups Lineup[]
+  events                MatchEvent[]
+  matchAdminAssignments MatchAdminAssignment[]
+  squadPlayers          MatchSquadPlayer[]
+  reports               MatchReport[]
+  auditLogs             AuditLog[]
+  favorites             Favorite[]
+
+  shotsOnTargetEnabled Boolean         @default(false)
+  possessionEnabled    Boolean         @default(false)
+  homeShotsOnTarget    Int             @default(0)
+  awayShotsOnTarget    Int             @default(0)
+  homePossessionMs     Int             @default(0)
+  awayPossessionMs     Int             @default(0)
+  possessionSide       PossessionSide?
+  possessionStartedAt  DateTime?
+  statisticsVersion    Int             @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
-model Event {
-  id     Int       @id @default(autoincrement())
-  type   EventType
-  minute Int
+model Favorite {
+  id            Int          @id @default(autoincrement())
+  userId        Int
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teamId        Int?
+  team          Team?        @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  playerId      Int?
+  player        Player?      @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  competitionId Int?
+  competition   Competition? @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  matchId       Int?
+  match         Match?       @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  createdAt     DateTime     @default(now())
 
-  matchId Int
-  teamId  Int?
-
-  playerId    Int?
-  playerInId  Int?
-  playerOutId Int?
-
-  match Match @relation(fields: [matchId], references: [id])
-  team  Team? @relation(fields: [teamId], references: [id])
-
-  player    Player? @relation("EventMainPlayer", fields: [playerId], references: [id])
-  playerIn  Player? @relation("EventPlayerIn", fields: [playerInId], references: [id])
-  playerOut Player? @relation("EventPlayerOut", fields: [playerOutId], references: [id])
+  @@unique([userId, teamId])
+  @@unique([userId, playerId])
+  @@unique([userId, competitionId])
+  @@unique([userId, matchId])
 }
 
-model Lineup {
+enum PossessionSide {
+  HOME
+  AWAY
+}
+
+model MatchEvent {
+  id             Int            @id @default(autoincrement())
+  type           MatchEventType
+  minute         Int?
+  matchId        Int
+  teamId         Int?
+  playerId       Int?
+  assistPlayerId Int?
+  staffMemberId  Int?
+  playerOutId    Int?
+  playerInId     Int?
+  isOwnGoal      Boolean        @default(false)
+
+  match        Match        @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  team         Team?        @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  player       Player?      @relation("EventPlayer", fields: [playerId], references: [id], onDelete: SetNull)
+  assistPlayer Player?      @relation("AssistPlayer", fields: [assistPlayerId], references: [id], onDelete: SetNull)
+  staffMember  StaffMember? @relation(fields: [staffMemberId], references: [id], onDelete: SetNull)
+  playerOut    Player?      @relation("SubstitutionPlayerOut", fields: [playerOutId], references: [id], onDelete: SetNull)
+  playerIn     Player?      @relation("SubstitutionPlayerIn", fields: [playerInId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model MatchSquadPlayer {
   id Int @id @default(autoincrement())
 
-  matchId  Int
-  teamId   Int
+  matchId Int
+  match   Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  teamId Int
+  team   Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
   playerId Int
+  player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
 
-  isStarter Boolean @default(false)
-  position  String?
+  role MatchSquadRole
 
-  match  Match  @relation(fields: [matchId], references: [id])
-  team   Team   @relation(fields: [teamId], references: [id])
-  player Player @relation(fields: [playerId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([matchId, playerId])
+}
+
+model MatchAdminAssignment {
+  id Int @id @default(autoincrement())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  matchId Int
+  match   Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, matchId])
+}
+
+model MatchReport {
+  id Int @id @default(autoincrement())
+
+  message String
+
+  matchId Int
+  match   Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  authorId Int
+  author   User @relation("MatchReportAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  status MatchReportStatus @default(OPEN)
+
+  reviewedAt DateTime?
+
+  reviewedById Int?
+  reviewedBy   User? @relation("MatchReportReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id Int @id @default(autoincrement())
+
+  action     AuditAction
+  entityType String
+  entityId   Int
+
+  before Json?
+  after  Json?
+
+  userId Int?
+  user   User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  matchId Int?
+  match   Match? @relation(fields: [matchId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([matchId, createdAt])
+  @@index([userId, createdAt])
+  @@index([entityType, entityId])
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+}
+
+enum Role {
+  SYSTEM_ADMIN
+  COMPETITION_ADMIN
+  MATCH_ADMIN
 }
 
 enum MatchStatus {
   SCHEDULED
+  PRE_MATCH
   LIVE
   HALF_TIME
   FINISHED
 }
 
-enum EventType {
+enum MatchEventType {
   GOAL
-  ASSIST
   YELLOW_CARD
   RED_CARD
   SUBSTITUTION
-  CORNER
-  OFFSIDE
+}
+
+enum StaffRole {
+  HEAD_COACH
+  ASSISTANT_COACH
+  GOALKEEPER_COACH
+  PHYSIO
+  TEAM_MANAGER
+  OTHER
+}
+
+enum MatchSquadRole {
+  STARTER
+  SUBSTITUTE
+}
+
+enum MatchReportStatus {
+  OPEN
+  RESOLVED
+  REJECTED
 }

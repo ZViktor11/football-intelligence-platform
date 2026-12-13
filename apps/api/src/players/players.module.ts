@@ -1,10 +1,14 @@
 import { Module } from '@nestjs/common';
-import { PlayersController } from './players.controller';
+
 import { PlayersService } from './players.service';
-import { PrismaService } from '../prisma/prisma.service';
+import { PlayersController } from './players.controller';
+
+import { PrismaModule } from '../prisma/prisma.module';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
+  imports: [PrismaModule, AuthModule],
   controllers: [PlayersController],
-  providers: [PlayersService, PrismaService],
+  providers: [PlayersService],
 })
 export class PlayersModule {}

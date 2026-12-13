@@ -1,14 +1,14 @@
-import { IsString, IsOptional, IsInt } from 'class-validator';
+import { IsInt, IsOptional, IsString, MinLength } from 'class-validator';
 
 export class CreateTeamDto {
   @IsString()
-  name!: string;
+  @MinLength(2)
+  name: string;
 
   @IsOptional()
   @IsString()
   city?: string;
 
-  @IsOptional()
   @IsInt()
-  leagueId?: number;
+  seasonId: number;
 }

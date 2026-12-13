@@ -1,0 +1,22 @@
+/** Shared dark sports palette – mirrors apps/web/src/dark-viewer.css. */
+export const colors = {
+  background: '#050e0e',
+  header: '#071414',
+  surface: '#0b1c1b',
+  surfaceAlt: '#102720',
+  cardMuted: '#19372d',
+  border: '#28463a',
+  text: '#f2f8f5',
+  muted: '#9aafa3',
+  mutedLight: '#b7cbc0',
+  accent: '#00c96b',
+  accentSoft: '#4fe295',
+  greenDeep: '#087d48',
+  greenTint: '#103729',
+  onGreen: '#04170f',
+  silver: '#80929a',
+  warning: '#eab308',
+  danger: '#dc2626',
+  error: '#ffaaa8',
+  errorSurface: '#3a2022',
+} as const;

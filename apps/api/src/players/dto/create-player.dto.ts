@@ -1,18 +1,21 @@
-import { IsNumber, IsString } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { IsDateString, IsInt, IsOptional, IsString } from 'class-validator';
 
 export class CreatePlayerDto {
-  @ApiProperty({
-    example: 'Haaland',
-    description: 'Player name',
-  })
   @IsString()
-  name: string;
+  firstName: string;
 
-  @ApiProperty({
-    example: 300,
-    description: 'Total goals scored',
-  })
-  @IsNumber()
-  goals: number;
+  @IsString()
+  lastName: string;
+
+  @IsOptional()
+  @IsDateString()
+  birthDate?: string;
+
+  @IsOptional()
+  @IsString()
+  position?: string;
+
+  @IsOptional()
+  @IsInt()
+  teamId?: number;
 }
